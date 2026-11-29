@@ -45,6 +45,9 @@ class RecordForm(ctk.CTkFrame):
             "Name",
             "Description"
         ]
+        
+        if fields is not None:
+            self.fields = fields.copy()
 
         for i, field in enumerate(self.fields, start=1):
 
