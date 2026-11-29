@@ -247,7 +247,7 @@ class filter_tab(ctk.CTkFrame):
         
         self.category_option = ctk.CTkOptionMenu(
             frame, 
-            values=["=", ">", "<"], variable=self.category_option_var, 
+            values=["=", ">", "<", ">=", "<="], variable=self.category_option_var, 
             fg_color=THEME_ACCENT, text_color=THEME_ACCENT_FG, height=28
         )
         self.category_option.grid(row=1, column=3, sticky="ew", padx=4, pady=4)
