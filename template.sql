@@ -37,7 +37,10 @@ create table sales_record(
     FOREIGN KEY (customer_code) REFERENCES customers(customer_code),
     quantity_sold INT DEFAULT 0,
     date_sold DATE NOT NULL,
-    shipping_code INT
+    shipping_code INT,
+    order_status ENUM ('pending', 'completed'
+	) NOT NULL DEFAULT 'pending',
+    order_destination VARCHAR(100) NOT NULL
 );
 
 CREATE TABLE transportation_record (
