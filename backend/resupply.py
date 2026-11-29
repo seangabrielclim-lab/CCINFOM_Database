@@ -1,3 +1,4 @@
+from query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 import mysql.connector
 
 def add_resupply(db, supply_code, product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id):
@@ -5,7 +6,7 @@ def add_resupply(db, supply_code, product_code, quantity, date_received, recent_
 
     query = """
         INSERT INTO resupply_record(supply_code, product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id)
-        VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s)
     """
     values = [supply_code, product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id]
 
@@ -46,7 +47,7 @@ def update_resupply(db, supply_code, quantity_received, resupply_status, recent_
     finally:
         cursor.close()    
 
-def delete_resuuply(db, supply_code):
+def delete_resupply(db, supply_code):
      success = False
      cursor = db.cursor()
      
@@ -59,17 +60,16 @@ def delete_resuuply(db, supply_code):
         cursor.execute(query, value)
         db.commit()
         if cursor.rowcount >0 :
-            sucess = True
+            success = True
         return success
      except Exception as e:
         db.rollback()
         print(e)
-        return sucess
+        return success
      finally:
         cursor.close()
 
 def get_resupply(db, supply_code):
-    states_of_querying = ["empty", "not_empty", "error"]
     cursor = db.cursor()
     query = """
         SELECT * 
@@ -81,36 +81,34 @@ def get_resupply(db, supply_code):
         cursor.execute(query, values)
         resupply = cursor.fetchone()
         if resupply:
-            return resupply, states_of_querying[1]
-        return resupply, states_of_querying[0]
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
     except Exception as e:
         db.rollback()
-        return [], states_of_querying[2]
+        return [], STATUS_ERROR
     finally:
         cursor.close()
 
-def get_all_resupply(db, supply_code):
-    states_of_querying = ["empty", "not_empty", "error"]
+def get_all_resupply(db):
     cursor = db.cursor()
     query = """
         SELECT * 
         FROM resupply_record
     """
-    values = [supply_code]
+    values = []
     try:
         cursor.execute(query, values)
         resupply = cursor.fetchall()
         if resupply:
-            return resupply, states_of_querying[1]
-        return resupply, states_of_querying[0]
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
     except Exception as e:
         db.rollback()
-        return [], states_of_querying[2]
+        return [], STATUS_ERROR
     finally:
         cursor.close()
 
-def get_filtered_views(db, type_of_view, product_code):
-    states_of_querying = ["empty", "not_empty", "error"]
+def get_product_details(db, product_code):
     cursor = db.cursor()
     query = """
         SELECT supply_code, quantity_received, date_received
@@ -122,10 +120,56 @@ def get_filtered_views(db, type_of_view, product_code):
         cursor.execute(query, values)
         resupply = cursor.fetchall()
         if resupply:
-            success = True
-        return success
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
     except Exception as e:
         db.rollback()
-        return success
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+def get_shipping_details(db):
+    cursor = db.cursor()
+    query = """
+        SELECT rs.shipping_code, rs.product_code, rs.quantity, tr.actual_delivery_date
+        FROM resupply_record rs
+        JOIN transportation_record tr
+        ON rs.shipping_code = tr.shipping_code
+        ORDER BY tr.actual_delivery_date
+    """
+    values = []
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchall()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except Exception as e:
+        db.rollback()
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+def get_resupply_details(db, resupply_status):
+    cursor = db.cursor()
+    query = """
+        SELECT shipping_code, quantity, quantity_received
+        FROM resupply_record
+    """
+    values = []
+
+    if resupply_status in ("complete", "incomplete"):
+        query += " WHERE resupply_status = %s"
+        values.append(resupply_status)
+    
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchall()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except Exception as e:
+        db.rollback()
+        return [], STATUS_ERROR
     finally:
         cursor.close()
