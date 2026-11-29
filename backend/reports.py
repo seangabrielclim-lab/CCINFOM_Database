@@ -36,7 +36,7 @@ def product_demand_report(db, quarter, fiscal_year):
             return records, STATUS_NOT_EMPTY
         return records, STATUS_EMPTY
     except mysql.connector.Error as e:
-        print(f"ERROR generating product demand report: {e}")
+        print(f"ERROR in generating product demand report: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()

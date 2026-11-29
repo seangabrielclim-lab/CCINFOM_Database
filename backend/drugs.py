@@ -110,60 +110,18 @@ def get_all_drugs(db):
     finally:
         cursor.close()
 
-# FOR THE UI PEOPLE THE PARAM THATS BEING PASSED TO DETERMINE WHAT TYPE OF FILTERED VIEW COULD BE CHANGED TO WHATEVER IS EASIER FOR YOU PERO ILL ASSUME INT FOR NOW HEHEHEHEHE
-def filtered_views(db,type_of_view, product_category=None, origin_country=None, start_date=None, end_date=None):
+
+def filtered_by_product_category(db, product_category):
     cursor = db.cursor()
     try:
-        if type_of_view == 1:
-            query = """
-                    SELECT product_code, product_name, availability_status
-                    FROM drugs_record
-                    WHERE product_category = %s
-                """
-            values = [product_category]
-            cursor.execute(query, values)
-            records = cursor.fetchall()
-        elif type_of_view == 2:
-            query = """
-                    SELECT product_code, product_name, availability_status
-                    FROM drugs_record
-                    WHERE quantity_in_stock < minimum_stock_level
-                """
-            cursor.execute(query)
-            records = cursor.fetchall()
-        elif type_of_view == 3:
-            query = """
-                    SELECT DISTINCT d.product_code, d.product_name, d.availability_status
-                    FROM drugs_record d
-                    JOIN resupply_record r ON d.product_code = r.product_code
-                    JOIN transportation_record t ON r.shipping_code = t.shipping_code
-                    WHERE t.origin_country = %s
-                """
-            values = [origin_country]
-            cursor.execute(query, values)
-            records = cursor.fetchall()
-        elif type_of_view == 4:
-            query = """
-                    SELECT product_code, product_name, availability_status
-                    FROM drugs_record
-                    WHERE quantity_in_stock = 0
-                """
-            cursor.execute(query)
-            records = cursor.fetchall()
-        elif type_of_view == 5:
-            query = """
-                    SELECT DISTINCT d.product_code, d.product_name
-                    FROM drugs_record d
-                    JOIN resupply_record r ON d.product_code = r.product_code
-                    WHERE COALESCE(r.recent_date_received, r.date_received) BETWEEN %s AND %s
-                """
-            values = [start_date, end_date]
-            cursor.execute(query, values)
-            records = cursor.fetchall()
-        else:
-            print(f"Invalid type_of_view: {type_of_view}")
-            return [], STATUS_ERROR
-
+        query = """
+            SELECT product_code, product_name, availability_status
+            FROM drugs_record
+            WHERE product_category = %s
+        """
+        values = [product_category]
+        cursor.execute(query, values)
+        records = cursor.fetchall()
         if records:
             return records, STATUS_NOT_EMPTY
         return records, STATUS_EMPTY
@@ -172,6 +130,88 @@ def filtered_views(db,type_of_view, product_category=None, origin_country=None, 
         return [], STATUS_ERROR
     finally:
         cursor.close()
+
+def filtered_by_low_stock(db, ):
+    cursor = db.cursor()
+    try:
+        query = """
+            SELECT product_code, product_name, availability_status
+            FROM drugs_record
+            WHERE quantity_in_stock < minimum_stock_level
+        """
+        cursor.execute(query)
+        records = cursor.fetchall()
+        if records:
+            return records, STATUS_NOT_EMPTY
+        return records, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        print(f"ERROR running filtered view: {e}")
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+def filtered_by_country(db, source_country):
+    cursor = db.cursor()
+    try:
+        query = """
+            SELECT DISTINCT d.product_code, d.product_name, d.availability_status
+            FROM drugs_record d
+            JOIN resupply_record r ON d.product_code = r.product_code
+            JOIN transportation_record t ON r.shipping_code = t.shipping_code
+            WHERE t.origin_country = %s
+        """
+        values = [source_country]
+        cursor.execute(query, values)
+        records = cursor.fetchall()
+        if records:
+            return records, STATUS_NOT_EMPTY
+        return records, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        print(f"ERROR running filtered view: {e}")
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+def filtered_by_out_of_stock(db):
+    cursor = db.cursor()
+    try:
+        query = """
+            SELECT product_code, product_name, availability_status
+            FROM drugs_record
+            WHERE quantity_in_stock = 0
+        """
+        cursor.execute(query)
+        records = cursor.fetchall()
+        if records:
+            return records, STATUS_NOT_EMPTY
+        return records, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        print(f"ERROR running filtered view: {e}")
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+def filtered_by_period(db, start_date, end_date):
+    cursor = db.cursor()
+    try:
+        query = """
+            SELECT DISTINCT d.product_code, d.product_name
+            FROM drugs_record d
+            JOIN resupply_record r ON d.product_code = r.product_code
+            WHERE COALESCE(r.recent_date_received, r.date_received) BETWEEN %s AND %s
+        """
+        values = [start_date, end_date]
+        cursor.execute(query, values)
+        records = cursor.fetchall()
+        if records:
+            return records, STATUS_NOT_EMPTY
+        return records, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        print(f"ERROR running filtered view: {e}")
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
 
 
 

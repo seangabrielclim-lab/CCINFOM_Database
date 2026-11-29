@@ -114,42 +114,58 @@ def get_all_customers(db):
     finally:
         cursor.close()
 
-def filtered_viewsdb(db, type_of_view, customer_type = None, country = None, order_month=None, order_year=None):
+def filtered_by_country(db, country):
     cursor = db.cursor()
     try:
-        if type_of_view == 1:
-            #needs  customer code, name, age, and contact number of customers by country
-            query = """
-                SELECT customer_code, customer_name, age, contact_number
-                FROM customers
-                WHERE country = %s
-            """
-            values = [country]
-            cursor.execute(query, values)
-            records = cursor.fetchall()
-        elif type_of_view == 2:
-            query = """
-                SELECT customer_code, customer_name, age, contact_number
-                FROM customers
-                WHERE customer_type = %s
-            """
-            values = [customer_type]
-            cursor.execute(query, values)
-            records = cursor.fetchall()
-        elif type_of_view == 3:
-            # It only said month in the project proposal but I think year should be included
-            query = """
-                SELECT customer_code, customer_name, age, contact_number
-                FROM customers
-                MONTH(s.order_date) = %s AND YEAR(s.order_date) = %s
-            """
-            values = [order_month, order_year]
-            cursor.execute(query, values)
-            records = cursor.fetchall()
-        else:
-            print(f"Invalid type_of_view: {type_of_view}")
-            return [], STATUS_ERROR
+        query = """
+            SELECT customer_code, customer_name, age, contact_number
+            FROM customers
+            WHERE country = %s
+        """
+        values = [country]
+        cursor.execute(query, values)
+        records = cursor.fetchall()
+        if records:
+            return records, STATUS_NOT_EMPTY
+        return records, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        print(f"ERROR running filtered view: {e}")
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
 
+def filtered_by_customer_type(db, customer_type):
+    cursor = db.cursor()
+    try:
+        query = """
+            SELECT customer_code, customer_name, age, contact_number
+            FROM customers
+            WHERE customer_type = %s
+        """
+        values = [customer_type]
+        cursor.execute(query, values)
+        records = cursor.fetchall()
+        if records:
+            return records, STATUS_NOT_EMPTY
+        return records, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        print(f"ERROR running filtered view: {e}")
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+def filtered_by_month(db, order_month, order_year):
+    cursor = db.cursor()
+    try:
+        query = """
+            SELECT DISTINCT c.customer_code, c.customer_name, c.age, c.contact_number
+            FROM customers c
+            JOIN sales_distribution s ON c.customer_code = s.customer_code
+            WHERE MONTH(s.order_date) = %s AND YEAR(s.order_date) = %s
+        """
+        values = [order_month, order_year]
+        cursor.execute(query, values)
+        records = cursor.fetchall()
         if records:
             return records, STATUS_NOT_EMPTY
         return records, STATUS_EMPTY
