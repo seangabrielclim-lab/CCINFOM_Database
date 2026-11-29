@@ -14,15 +14,14 @@ def add_transaction(db, transaction_code, product_code, customer_code, quantity_
         cursor.execute(query, values)
         db.commit()
         return True
-    except Exception as e:
+    except mysql.connector.Error as e:
         db.rollback()
-        print(e)
+        print(f"ERROR adding sales record: {e}")
         return False
     finally:
         cursor.close()
 
 def update_transaction(db, transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code):
-    success = False
     cursor = db.cursor()
 
     query = """
@@ -38,17 +37,15 @@ def update_transaction(db, transaction_code, product_code, customer_code, quanti
         db.commit()
 
         if cursor.rowcount > 0:
-            success = True
-        return success
-    except Exception as e:
-        db.rollback()
-        return success
-
+            return True
+        return False
+    except mysql.connector.Error as e:
+        print(f"ERROR updating sales record: {e}")
+        return False
     finally:
         cursor.close()    
 
 def delete_transaction(db, transaction_code):
-     success = False
      cursor = db.cursor()
      
      query = """
@@ -60,12 +57,12 @@ def delete_transaction(db, transaction_code):
         cursor.execute(query, value)
         db.commit()
         if cursor.rowcount >0 :
-            success = True
-        return success
-     except Exception as e:
+            return True
+        return False
+     except mysql.connector.Error as e:
         db.rollback()
-        print(e)
-        return success
+        print(f"ERROR deleting sales record: {e}")
+        return False
      finally:
         cursor.close()
 
@@ -83,8 +80,8 @@ def get_transaction(db, transaction_code):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR fetching sales record: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
@@ -102,8 +99,8 @@ def get_all_transactions(db):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR fetching all sales records: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
@@ -124,8 +121,8 @@ def filter_by_destination(db, destination_country):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR filtering by destination: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
@@ -146,8 +143,8 @@ def filter_by_date(db, date_sold):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR filtering by date: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
@@ -169,8 +166,8 @@ def filter_by_status(db):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR filtering by status: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
@@ -192,8 +189,8 @@ def filter_by_quantity(db, quantity_sold):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR filtering by quantity sold: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
@@ -215,8 +212,8 @@ def filter_by_pending(db):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR filtering by pending orders: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
@@ -236,8 +233,8 @@ def filter_by_customer(db, customer_code):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR filtering by customer: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()    

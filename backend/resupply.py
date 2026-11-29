@@ -14,15 +14,14 @@ def add_resupply(db, supply_code, product_code, quantity, date_received, recent_
         cursor.execute(query, values)
         db.commit()
         return True
-    except Exception as e:
+    except mysql.connector.Error as e:
         db.rollback()
-        print(e)
+        print(f"ERROR adding resupply record: {e}")
         return False
     finally:
         cursor.close()
 
 def update_resupply(db, supply_code, quantity_received, resupply_status, recent_date_received):
-    success = False
     cursor = db.cursor()
 
     query = """
@@ -38,17 +37,16 @@ def update_resupply(db, supply_code, quantity_received, resupply_status, recent_
         db.commit()
 
         if cursor.rowcount > 0:
-            success = True
-        return success
-    except Exception as e:
+            return True
+        return False
+    except mysql.connector.Error as e:
         db.rollback()
-        return success
-
+        print(f"ERROR updating resupply record: {e}")
+        return False
     finally:
         cursor.close()    
 
 def delete_resupply(db, supply_code):
-     success = False
      cursor = db.cursor()
      
      query = """
@@ -60,12 +58,12 @@ def delete_resupply(db, supply_code):
         cursor.execute(query, value)
         db.commit()
         if cursor.rowcount >0 :
-            success = True
-        return success
-     except Exception as e:
+            return True
+        return False
+     except mysql.connector.Error as e:
         db.rollback()
-        print(e)
-        return success
+        print(f"ERROR deleting resupply record: {e}")
+        return False
      finally:
         cursor.close()
 
@@ -83,8 +81,8 @@ def get_resupply(db, supply_code):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR fetching resupply record: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
@@ -102,13 +100,13 @@ def get_all_resupply(db):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR fetching all resupply records: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
 
-def get_product_details(db, product_code):
+def filter_by_product(db, product_code):
     cursor = db.cursor()
     query = """
         SELECT supply_code, quantity_received, date_received
@@ -122,13 +120,13 @@ def get_product_details(db, product_code):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR filtering by product: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
 
-def get_shipping_details(db):
+def filter_by_shipment(db):
     cursor = db.cursor()
     query = """
         SELECT rs.shipping_code, rs.product_code, rs.quantity, tr.actual_delivery_date
@@ -144,13 +142,13 @@ def get_shipping_details(db):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR filtering by shipment date: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
 
-def get_resupply_details(db, resupply_status):
+def filter_by_status(db, resupply_status):
     cursor = db.cursor()
     query = """
         SELECT shipping_code, quantity, quantity_received
@@ -168,8 +166,8 @@ def get_resupply_details(db, resupply_status):
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
-    except Exception as e:
-        db.rollback()
+    except mysql.connector.Error as e:
+        print(f"ERROR filtering by resupply status: {e}")
         return [], STATUS_ERROR
     finally:
         cursor.close()
