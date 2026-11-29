@@ -1,14 +1,14 @@
 from query_status import STATUS_ERROR, STATUS_EMPTY, STATUS_NOT_EMPTY
 import mysql.connector
 
-def add_drug(db, product_code, product_name, product_category, product_price, quantity_in_stock, minimum_stock_level):
+def add_drug(db, product_name, product_category, product_price, quantity_in_stock, minimum_stock_level):
     cursor = db.cursor()
 
     query = """
-        INSERT INTO drugs_record(product_code, product_name, product_category, product_price, quantity_in_stock, minimum_stock_level)
-        VALUES(%s, %s,%s,%s, %s,%s)
+        INSERT INTO drugs_record(product_name, product_category, product_price, quantity_in_stock, minimum_stock_level)
+        VALUES(%s,%s,%s,%s,%s)
     """
-    values = [product_code, product_name, product_category, product_price, quantity_in_stock, minimum_stock_level]
+    values = [product_name, product_category, product_price, quantity_in_stock, minimum_stock_level]
 
     try:
         cursor.execute(query, values)

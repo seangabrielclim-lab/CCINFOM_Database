@@ -3,7 +3,7 @@ import tkinter as tk
 from frontend import THEMES as themes
 from tkcalendar import DateEntry
 from frontend.frames.record_table import RecordTable
-from frontend.frames.record_form import RecordForm, DeleteRecord
+from frontend.frames.record_forms.record_form import RecordForm, DeleteRecord
 
 THEME_BG = themes.THEME_BG
 THEME_FG = themes.THEME_FG
