@@ -1,7 +1,23 @@
+# Existing theme constants
 THEME_BG = "#363636"
 THEME_FG = "#282828"
 THEME_ACCENT = "#3d85a1"
 THEME_ACCENT_FG = "#ffffff"
 THEME_FIELD_BG = "#ffffff"
+
+# Typography
 THEME_FONT_FAMILY = "Helvetica"
 THEME_FONT_SIZE = 14
+
+# Additional preview colors
+THEME_CARD_BG = "#242424"
+THEME_PRIMARY = "#66a369"
+THEME_PRIMARY_HOVER = "#528456"
+THEME_TEXT = "#ffffff"
+THEME_MUTED = "#b0b0b0"
+THEME_ERROR = "#e12d2d"
+THEME_SUCCESS = "#66a369"
+
+# Layout
+THEME_CORNER_RADIUS = 12
+THEME_PADDING = 15
