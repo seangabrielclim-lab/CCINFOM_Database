@@ -30,7 +30,7 @@ THEME_FONT_FAMILY = themes.THEME_FONT_FAMILY
 THEME_FONT_SIZE = themes.THEME_FONT_SIZE
 
 class PharmaFlow(ctk.CTkToplevel):
-    def __init__(self, master,login):
+    def __init__(self, master, login, db=None):
         super().__init__(master)
         self.title("PharmaFlow - GUI Preview")
         self.geometry("1280x800")
@@ -38,7 +38,7 @@ class PharmaFlow(ctk.CTkToplevel):
         self.configure(fg_color=themes.THEME_BG)
         apply_theme(self)
         
-        self.db = None
+        self.db = db
         self.login = login
         
         self.protocol("WM_DELETE_WINDOW", self.on_closing)
@@ -225,60 +225,179 @@ class PharmaFlow(ctk.CTkToplevel):
             self.db = None
             
         self.destroy()
-        self.login.root.deiconify()
+        self.login.deiconify()
         
     def set_db(self, db):
         self.db = db
 
+# log in screen
+class Login(ctk.CTk):
+    def __init__(self):
+        super().__init__()
+        self.title("PharmaFlow - Login Preview")
+        self.geometry("520x680")
+        self.resizable(False, False)
+        self.configure(fg_color="#363636")
 
-# This is the login frame. 
-class Login:
-    def __init__(self, root):
-        self.root = root
-        root.title("Login")
-        root.geometry("520x380")
-        apply_theme(root)
-        
-        self.password = ctk.CTkEntry(root, fg_color=THEME_FIELD_BG, text_color=THEME_FG, font=ctk.CTkFont(family=THEME_FONT_FAMILY, size=THEME_FONT_SIZE), width=350, height=30, show='*')
-        self.password.grid(row=2, column=1, columnspan=5, sticky="w", padx=4, pady=4)
+        # Login card
+        self.card = ctk.CTkFrame(
+            self,
+            fg_color="#242424",
+            corner_radius=20,
+            width=400,
+            height=600
+        )
 
-        self.label2 = ctk.CTkLabel(root, text="Password", text_color="#ffffff", font=ctk.CTkFont(family="Helvetica", size=12), width=90, height=26)
-        self.label2.grid(row=1, column=1, sticky="w", padx=4, pady=4)
+        self.card.place(
+            relx=0.5,
+            rely=0.5,
+            anchor="center"
+        )
 
-        self.label3 = ctk.CTkLabel(root, text="PharmaFlow", text_color="#ffffff", font=ctk.CTkFont(family="Helvetica", size=20, weight="bold"), width=170, height=40)
-        self.label3.grid(row=0, column=1, columnspan=3, sticky="w", padx=4, pady=4)
+        self.card.pack_propagate(False)
 
-        self.login = ctk.CTkButton(root, text="Login", command=self.on_login, fg_color="#79a267", font=ctk.CTkFont(family="Helvetica", size=10), text_color=THEME_ACCENT_FG, width=90, height=30)
-        self.login.grid(row=3, column=1, sticky="w", padx=4, pady=4)
+        # Application title
+        ctk.CTkLabel(
+            self.card,
+            text="PharmaFlow",
+            font=("Helvetica", 32, "bold"),
+            text_color="#66a369"
+        ).pack(pady=(30, 5))
 
-        self.status = ctk.CTkLabel(root, text="", text_color="#ffffff", font=ctk.CTkFont(family="Helvetica", size=12), width=90, height=26)
-        self.status.grid(row=4, column=1, sticky="w", padx=4, pady=4)
+        ctk.CTkLabel(
+            self.card,
+            text="Database Management System",
+            text_color="#b0b0b0",
+            font=("Helvetica", 13)
+        ).pack()
 
-        root.columnconfigure(0, weight=1)
-        root.columnconfigure(1, weight=0)
-        root.columnconfigure(2, weight=1)
-        root.rowconfigure(0, minsize=150)
-        root.rowconfigure(1, minsize=34)
-        root.rowconfigure(2, minsize=38)
-        root.rowconfigure(3, minsize=38)
-        root.rowconfigure(4, minsize=34)
-        
-    def open_PharmaFlow(self):
-        return PharmaFlow(self.root, self)
+        # Login heading
+        ctk.CTkLabel(
+            self.card,
+            text="Database Login",
+            font=("Helvetica", 22, "bold")
+        ).pack(pady=(25, 5))
 
-    def on_login(self):
+        ctk.CTkLabel(
+            self.card,
+            text="Enter your MySQL credentials.",
+            text_color="#b0b0b0"
+        ).pack(pady=(0, 20))
+
+        # Username label
+        ctk.CTkLabel(
+            self.card,
+            text="Username",
+            font=("Helvetica", 13)
+        ).pack(anchor="w", padx=50)
+
+        # Username entry
+        self.username = ctk.CTkEntry(
+            self.card,
+            placeholder_text="Enter username",
+            width=300,
+            height=45
+        )
+
+        self.username.insert(0, "root")
+        self.username.pack(pady=(5, 15))
+
+        # Password label
+        ctk.CTkLabel(
+            self.card,
+            text="Password",
+            font=("Helvetica", 13)
+        ).pack(anchor="w", padx=50)
+
+        # Password entry
+        self.password = ctk.CTkEntry(
+            self.card,
+            placeholder_text="Enter password",
+            width=300,
+            height=45,
+            show="*"
+        )
+
+        self.password.pack(pady=5)
+
+        # Show password checkbox
+        self.show_password = ctk.CTkCheckBox(
+            self.card,
+            text="Show password",
+            command=self.toggle_password,
+            fg_color="#66a369"
+        )
+
+        self.show_password.pack(
+            anchor="w",
+            padx=50,
+            pady=10
+        )
+
+        # Connect button
+        self.login = ctk.CTkButton(
+            self.card,
+            text="Connect",
+            width=300,
+            height=45,
+            fg_color="#66a369",
+            hover_color="#528456",
+            font=("Helvetica", 15, "bold"),
+            command=self.login_connection
+        )
+
+        self.login.pack(pady=15)
+
+        # Status message
+        self.status = ctk.CTkLabel(
+            self.card,
+            text="Database connection preview",
+            text_color="#b0b0b0",
+            wraplength=300
+        )
+
+        self.status.pack()
+
+        # Footer
+        ctk.CTkLabel(
+            self.card,
+            text="CCINFOM | Group 9",
+            text_color="#b0b0b0"
+        ).pack(pady=(15, 0))
+
+        ctk.CTkLabel(
+            self.card,
+            text="Academic Preview",
+            text_color="#808080"
+        ).pack()
+
+    # Connect button preview
+    def login_connection(self):
         password = self.password.get()
         db, msg = init_database(password)
         
         if (db==None):
             self.password.delete(0, "end")
+            self.status.configure(
+                text=msg,
+                text_color="#66a369"
+            )
             self.status.configure(text=msg)
         else:
             self.password.delete(0, "end")
             self.status.configure(text="")
-            self.root.withdraw()
-            pharmaflow = self.open_PharmaFlow()
-            pharmaflow.set_db(db)
+            self.withdraw()
+            self.open_PharmaFlow(db)
+
+    # Show or hide password
+    def toggle_password(self):
+        if self.show_password.get():
+            self.password.configure(show="")
+        else:
+            self.password.configure(show="*")
+            
+    def open_PharmaFlow(self, db=None):
+        return PharmaFlow(self, self, db)
             
 # This frame shows the warning that the user needs to logout before exiting         
 class LogoutBeforeClosing:
@@ -307,6 +426,5 @@ def apply_theme(root):
 
 if __name__ == "__main__":
     ctk.set_appearance_mode("dark")
-    root = ctk.CTk()
-    app = Login(root)
-    root.mainloop()
+    app = Login()
+    app.mainloop()
