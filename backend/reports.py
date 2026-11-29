@@ -145,8 +145,7 @@ def generate_transportation_usage_report(db, month, year):
             transportation_method,
             COUNT(*) AS total_shipments
         FROM transportation_record
-        WHERE MONTH(dispatch_date) = %s
-          AND YEAR(dispatch_date) = %s
+        WHERE MONTH(dispatch_date) = %s AND YEAR(dispatch_date) = %s
         GROUP BY transportation_method
         ORDER BY transportation_method
     """

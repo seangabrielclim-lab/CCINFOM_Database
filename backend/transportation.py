@@ -3,28 +3,33 @@ from query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 
 def add_transpo_record(db, shipping_code, transportation_method,
     delivery_company, transported_quantity, origin_country,
-    origin_city, origin_address, destination_country, destination_city,
-    destination_address, dispatch_date, expected_delivery_date,
-    actual_delivery_date, delivery_status, shipping_cost, delivery_type,
+    origin_city, destination_country, destination_city,
+    dispatch_date, expected_delivery_date, actual_delivery_date,
+    delivery_status, shipping_cost, delivery_type,
     transaction_code=None):
+
     cursor = db.cursor()
 
     query = """
-        INSERT INTO transportation_record (
-            shipping_code, transportation_method,
-            delivery_company, transported_quantity, origin_country,
-            origin_city, origin_address, destination_country, destination_city,
-            destination_address, dispatch_date, expected_delivery_date,
-            actual_delivery_date, delivery_status, shipping_cost, delivery_type, transaction_code
-        )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        INSERT INTO transportation_record (shipping_code, transportation_method,
+            delivery_company_name, transported_quantity,
+            origin_country, origin_city,
+            destination_country, destination_city,
+            dispatch_date, expected_delivery_date,
+            actual_delivery_date, delivery_status,
+            shipping_cost, delivery_type, transaction_code)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     """
+
     values = [
         shipping_code, transportation_method,
-        delivery_company, transported_quantity, origin_country,
-        origin_city, origin_address, destination_country, destination_city,
-        destination_address, dispatch_date, expected_delivery_date,
-        actual_delivery_date, delivery_status, shipping_cost, delivery_type, transaction_code]
+        delivery_company, transported_quantity,
+        origin_country, origin_city,
+        destination_country, destination_city,
+        dispatch_date, expected_delivery_date,
+        actual_delivery_date, delivery_status,
+        shipping_cost, delivery_type, transaction_code
+    ]
 
     try:
         cursor.execute(query, values)
@@ -37,24 +42,6 @@ def add_transpo_record(db, shipping_code, transportation_method,
     finally:
         cursor.close()
 
-def del_transpo(db, shipping_code):
-    cursor = db.cursor()
-    try:
-        query = """
-            DELETE FROM transportation_record 
-            WHERE shipping_code = %s
-        """
-        values = [shipping_code]
-        cursor.execute(query, values)
-        if cursor.rowcount > 0:
-            return True
-        return False
-    except mysql.connector.Error as e:
-        db.rollback()
-        print(f"ERROR adding transportation record: {e}")
-        return False
-    finally:
-        cursor.close()
 
 def update_transpo(db, shipping_code, actual_delivery_date, transported_quantity, delivery_status):
     cursor = db.cursor()
@@ -63,14 +50,15 @@ def update_transpo(db, shipping_code, actual_delivery_date, transported_quantity
         UPDATE transportation_record
         SET actual_delivery_date = %s, transported_quantity = %s, delivery_status = %s
         WHERE shipping_code = %s
-        VALUES (%s, %s, %s, %s)
     """
     values = [actual_delivery_date, transported_quantity, delivery_status, shipping_code]
 
     try:
         cursor.execute(query, values)
         db.commit()
-        return True
+        if cursor.rowcount > 0:
+            return True
+        return False
     except mysql.connector.Error as e:
         db.rollback()
         print(f"ERROR adding transportation record: {e}")
@@ -124,7 +112,7 @@ def get_all_transportations(db):
 def filtered_by_method(db, transportation_method):
     cursor = db.cursor()
     query = """
-        SELECT shipping_code, delivery_company_name, transportation_record, transportation_method
+        SELECT shipping_code, delivery_company_name, transportation_method
         FROM transportation_record
         WHERE transportation_method = %s
     """
