@@ -1,22 +1,20 @@
 import mysql.connector
-import getpass
 
-def init_database():
-    password = getpass.getpass("password: ")
+
+def init_database(user, password, host="localhost", database="pharmaflow", port=3306):
     try:
         db = mysql.connector.connect(
-            host='localhost',
-            user='root',
-            passwd= password,
-            database= 'pharmaflow',
-            port=3306
+            host=host,
+            user=user,
+            passwd=password,
+            database=database,
+            port=port,
         )
-
-        if db.is_connected:
-            print("Succesfully connected")
+        if db.is_connected():
+            print("Successfully connected")
             return db
     except mysql.connector.Error as e:
-        print(f"failed to connect. {e}")
+        print(f"Failed to connect: {e}")
     return None
 
 def get_all_tables(db):
