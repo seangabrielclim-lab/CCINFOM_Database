@@ -1,3 +1,4 @@
+from query_status import STATUS_ERROR, STATUS_EMPTY, STATUS_NOT_EMPTY
 import mysql.connector
 
 def add_drug(db, product_code, product_name, product_category, product_price, quantity_in_stock, minimum_stock_level):
@@ -71,7 +72,6 @@ def update_drug(db, product_code, product_name, product_category, product_price,
         cursor.close()
 
 def get_drug(db, product_code):
-    states_of_querying = ["empty", "not_empty", "error"]
     cursor = db.cursor()
     query = """
         SELECT *
@@ -83,17 +83,16 @@ def get_drug(db, product_code):
         cursor.execute(query, values)
         drug = cursor.fetchone()
         if drug:
-            return drug, states_of_querying[1]
-        return drug, states_of_querying[0]
+            return drug, STATUS_NOT_EMPTY
+        return drug, STATUS_EMPTY
     except mysql.connector.Error as e:
         print(e)
-        return [], states_of_querying[2]
+        return [], STATUS_ERROR
     finally:
         cursor.close()
 
 # this would return a tuple the first element being the drug record itself then second one is if it was successful
 def get_all_drugs(db):
-    states_of_querying = ["empty", "not_empty", "error"]
     cursor = db.cursor()
     query = """
         SELECT *
@@ -103,17 +102,16 @@ def get_all_drugs(db):
         cursor.execute(query)
         drugs = cursor.fetchall()
         if drugs:
-            return drugs, states_of_querying[1]
-        return drugs, states_of_querying[0]
+            return drugs, STATUS_NOT_EMPTY
+        return drugs, STATUS_EMPTY
     except mysql.connector.Error as e:
         print(e)
-        return [], states_of_querying[2]
+        return [], STATUS_ERROR
     finally:
         cursor.close()
 
 # FOR THE UI PEOPLE THE PARAM THATS BEING PASSED TO DETERMINE WHAT TYPE OF FILTERED VIEW COULD BE CHANGED TO WHATEVER IS EASIER FOR YOU PERO ILL ASSUME INT FOR NOW HEHEHEHEHE
 def filtered_views(db,type_of_view, product_category=None, origin_country=None, start_date=None, end_date=None):
-    states_of_querying = ["empty", "not_empty", "error"]
     cursor = db.cursor()
     try:
         if type_of_view == 1:
@@ -164,14 +162,14 @@ def filtered_views(db,type_of_view, product_category=None, origin_country=None, 
             records = cursor.fetchall()
         else:
             print(f"Invalid type_of_view: {type_of_view}")
-            return [], states_of_querying[2]
+            return [], STATUS_ERROR
 
         if records:
-            return records, states_of_querying[1]
-        return records, states_of_querying[0]
+            return records, STATUS_NOT_EMPTY
+        return records, STATUS_EMPTY
     except mysql.connector.Error as e:
         print(f"ERROR running filtered view: {e}")
-        return [], states_of_querying[2]
+        return [], STATUS_ERROR
     finally:
         cursor.close()
 
