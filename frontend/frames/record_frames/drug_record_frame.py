@@ -59,7 +59,7 @@ class filter_tab(ctk.CTkFrame):
         
         self.options = ctk.CTkOptionMenu(
             self.fields, 
-            values=["Category", "Source Country", "Stock", "Period"], 
+            values=["Category", "Source Country", "Stock", "Period", "Product Code", "View All"], 
             variable=self.options_var, command=self.on_change,
             fg_color=THEME_ACCENT, text_color=THEME_ACCENT_FG, width=100, height=30
         )
@@ -82,6 +82,8 @@ class filter_tab(ctk.CTkFrame):
             "Source Country": self.country_frame(),
             "Stock" : self.stock_frame(),
             "Period" : self.period_frame(),
+            "Product Code": self.product_frame(),
+            "View All": self.viewAll_frame()
         }
         
         # Shows the default subframe
@@ -110,13 +112,43 @@ class filter_tab(ctk.CTkFrame):
         for frame in self.filter_frames.values():
             frame.grid_remove()
         self.filter_frames[selected_frame].grid() 
+        
+    # creates a frame to display all values
+    def viewAll_frame(self):
+        frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")
+        
+        ctk.CTkLabel(
+            frame, text="Display all records: ", 
+            font = ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"),
+            text_color="#FFFFFF"
+        ).grid(row=1, column=1, padx=6, pady=6, sticky="w")
+        
+        self.execute_command = ctk.CTkButton(
+            frame, text="Execute", 
+            command=self.on_execute_viewAll_command, 
+            fg_color="#79a267", 
+            font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
+            text_color=THEME_ACCENT_FG, width=80, height=30
+        )
+        self.execute_command.grid(row=1, column=2, sticky="ew", padx=4, pady=4)
+        
+        frame.rowconfigure(0, minsize=18, weight=1)
+        frame.rowconfigure(1, weight=0)
+        frame.columnconfigure(0, minsize=80, weight=1) 
+        frame.columnconfigure(1, weight=0) 
+        frame.columnconfigure(2, weight=0) 
+        frame.columnconfigure(3, weight=1)
+        return frame
+    
+    def on_execute_viewAll_command(self):
+        pass 
      
     # creates a category frame   
     def category_frame(self):
         frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")
         
         self.category_option_var = ctk.StringVar()
-        self.category_option_var.set("Category 1")
+        self.category_option_var.set("legal")
         
         ctk.CTkLabel(
             frame, text="Category:", 
@@ -126,7 +158,7 @@ class filter_tab(ctk.CTkFrame):
         
         self.category_option = ctk.CTkOptionMenu(
             frame, 
-            values=["Category 1", "Category 2"], variable=self.category_option_var, 
+            values=["legal", "illegal"], variable=self.category_option_var, 
             fg_color=THEME_ACCENT, text_color=THEME_ACCENT_FG, height=28
         )
         self.category_option.grid(row=1, column=2, sticky="ew", padx=4, pady=4)
@@ -208,6 +240,16 @@ class filter_tab(ctk.CTkFrame):
         )
         self.stock_entry.grid(row=1, column=2, sticky="ew", padx=4, pady=4)
         
+        self.category_option_var = ctk.StringVar()
+        self.category_option_var.set("=")
+        
+        self.category_option = ctk.CTkOptionMenu(
+            frame, 
+            values=["=", ">", "<"], variable=self.category_option_var, 
+            fg_color=THEME_ACCENT, text_color=THEME_ACCENT_FG, height=28
+        )
+        self.category_option.grid(row=1, column=3, sticky="ew", padx=4, pady=4)
+        
         self.execute_command = ctk.CTkButton(
             frame, text="Execute", 
             command=self.on_execute_stock_command, 
@@ -215,7 +257,7 @@ class filter_tab(ctk.CTkFrame):
             font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
             text_color=THEME_ACCENT_FG, width=80, height=30
         )
-        self.execute_command.grid(row=1, column=3, sticky="ew", padx=4, pady=4)
+        self.execute_command.grid(row=1, column=4, sticky="ew", padx=4, pady=4)
         
         frame.rowconfigure(0, minsize=18, weight=1)
         frame.rowconfigure(1, weight=0)
@@ -223,7 +265,8 @@ class filter_tab(ctk.CTkFrame):
         frame.columnconfigure(1, weight=0) 
         frame.columnconfigure(2, weight=0) 
         frame.columnconfigure(3, weight=0)
-        frame.columnconfigure(4, weight=1)
+        frame.columnconfigure(4, weight=0)
+        frame.columnconfigure(5, weight=1)
         
         return frame
     
@@ -269,6 +312,42 @@ class filter_tab(ctk.CTkFrame):
     # executes period command
     def on_execute_period_command(self):
         pass   
+    
+    # creates the customer fields frame
+    def product_frame(self):
+        frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")        
+        
+        ctk.CTkLabel(
+            frame, text="Product:", 
+            text_color="#FFFFFF", 
+            font=ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"), 
+            width=90, height=26
+        ).grid(row=1, column=1, sticky="", padx=4, pady=4)
+        
+        self.country_entry = ctk.CTkEntry(frame, placeholder_text="Enter a product ID", fg_color=THEME_FG, text_color=THEME_FIELD_BG, font=ctk.CTkFont(family=THEME_FONT_FAMILY, size=12), width=200, height=30)
+        self.country_entry.grid(row=1, column=2, sticky="w", padx=4, pady=4)
+        
+        self.execute_command = ctk.CTkButton(
+            frame, text="Execute", 
+            command=self.on_execute_product_command, 
+            fg_color="#79a267", 
+            font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
+            text_color=THEME_ACCENT_FG, width=80, height=30
+        )
+        self.execute_command.grid(row=1, column=3, sticky="ew", padx=4, pady=4)
+        
+        frame.rowconfigure(0, minsize=18, weight=1)
+        frame.rowconfigure(1, weight=0)
+        frame.columnconfigure(0, minsize=80, weight=1) 
+        frame.columnconfigure(1, weight=0) 
+        frame.columnconfigure(2, weight=0) 
+        frame.columnconfigure(3, weight=0)
+        frame.columnconfigure(4, weight=1)
+        return frame 
+
+    # executes customer command
+    def on_execute_product_command(self):
+        pass 
 
 # add record tab
 class add_tab(ctk.CTkFrame):

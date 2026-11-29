@@ -52,14 +52,14 @@ class filter_tab(ctk.CTkFrame):
         super().__init__(master, **kwargs)
         
         self.options_var = ctk.StringVar()
-        self.options_var.set("Category")
+        self.options_var.set("Transportation Type")
         
         self.fields = ctk.CTkFrame(self, border_width=0, fg_color=THEME_BG, width=350, height=60)
         self.fields.grid(row=0, column=0, sticky="nsew", padx=4, pady=4)
         
         self.options = ctk.CTkOptionMenu(
             self.fields, 
-            values=["Category", "Source Country", "Stock", "Period"], 
+            values=["Transportation Type", "Shipment Type", "Source Country", "Destination Country", "Delivery Status", "Period", "View All"], 
             variable=self.options_var, command=self.on_change,
             fg_color=THEME_ACCENT, text_color=THEME_ACCENT_FG, width=100, height=30
         )
@@ -78,10 +78,13 @@ class filter_tab(ctk.CTkFrame):
         
         # creates subframes. Will be shown depending on choice
         self.filter_frames = {
-            "Category" : self.category_frame(),
-            "Source Country": self.country_frame(),
-            "Stock" : self.stock_frame(),
+            "Transportation Type" : self.transportation_frame(),
+            "Shipment Type" : self.shipment_frame(),
+            "Source Country": self.srcCountry_frame(),
+            "Destination Country": self.destCountry_frame(),
+            "Delivery Status" : self.delivery_frame(),
             "Period" : self.period_frame(),
+            "View All" : self.viewAll_frame()
         }
         
         # Shows the default subframe
@@ -110,30 +113,60 @@ class filter_tab(ctk.CTkFrame):
         for frame in self.filter_frames.values():
             frame.grid_remove()
         self.filter_frames[selected_frame].grid() 
+        
+    # creates a frame to display all values
+    def viewAll_frame(self):
+        frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")
+        
+        ctk.CTkLabel(
+            frame, text="Display all records: ", 
+            font = ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"),
+            text_color="#FFFFFF"
+        ).grid(row=1, column=1, padx=6, pady=6, sticky="w")
+        
+        self.execute_command = ctk.CTkButton(
+            frame, text="Execute", 
+            command=self.on_execute_viewAll_command, 
+            fg_color="#79a267", 
+            font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
+            text_color=THEME_ACCENT_FG, width=80, height=30
+        )
+        self.execute_command.grid(row=1, column=2, sticky="ew", padx=4, pady=4)
+        
+        frame.rowconfigure(0, minsize=18, weight=1)
+        frame.rowconfigure(1, weight=0)
+        frame.columnconfigure(0, minsize=80, weight=1) 
+        frame.columnconfigure(1, weight=0) 
+        frame.columnconfigure(2, weight=0) 
+        frame.columnconfigure(3, weight=1)
+        return frame
+    
+    def on_execute_viewAll_command(self):
+        pass 
      
-    # creates a category frame   
-    def category_frame(self):
+    # creates a transportation frame   
+    def transportation_frame(self):
         frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")
         
         self.category_option_var = ctk.StringVar()
-        self.category_option_var.set("Category 1")
+        self.category_option_var.set("air")
         
         ctk.CTkLabel(
-            frame, text="Category:", 
+            frame, text="Transportation Type:", 
             font = ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"),
             text_color="#FFFFFF"
         ).grid(row=1, column=1, padx=6, pady=6, sticky="w")
         
         self.category_option = ctk.CTkOptionMenu(
             frame, 
-            values=["Category 1", "Category 2"], variable=self.category_option_var, 
+            values=["air", "sea", "land"], variable=self.category_option_var, 
             fg_color=THEME_ACCENT, text_color=THEME_ACCENT_FG, height=28
         )
         self.category_option.grid(row=1, column=2, sticky="ew", padx=4, pady=4)
 
         self.execute_command = ctk.CTkButton(
             frame, text="Execute", 
-            command=self.on_execute_category_command, 
+            command=self.on_execute_transportation_command, 
             fg_color="#79a267", 
             font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
             text_color=THEME_ACCENT_FG, width=80, height=30
@@ -149,27 +182,69 @@ class filter_tab(ctk.CTkFrame):
         frame.columnconfigure(4, weight=1)
         return frame
     
-    # executes category command
-    def on_execute_category_command(self):
+    # executes transportation command
+    def on_execute_transportation_command(self):
+        pass 
+
+    # creates a transportation frame   
+    def shipment_frame(self):
+        frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")
+        
+        self.category_option_var = ctk.StringVar()
+        self.category_option_var.set("resupply")
+        
+        ctk.CTkLabel(
+            frame, text="Shipment Type:", 
+            font = ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"),
+            text_color="#FFFFFF"
+        ).grid(row=1, column=1, padx=6, pady=6, sticky="w")
+        
+        self.category_option = ctk.CTkOptionMenu(
+            frame, 
+            values=["resupply", "regualr order"], variable=self.category_option_var, 
+            fg_color=THEME_ACCENT, text_color=THEME_ACCENT_FG, height=28
+        )
+        self.category_option.grid(row=1, column=2, sticky="ew", padx=4, pady=4)
+
+        self.execute_command = ctk.CTkButton(
+            frame, text="Execute", 
+            command=self.on_execute_shipment_command, 
+            fg_color="#79a267", 
+            font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
+            text_color=THEME_ACCENT_FG, width=80, height=30
+        )
+        self.execute_command.grid(row=1, column=3, sticky="ew", padx=4, pady=4)
+        
+        frame.rowconfigure(0, minsize=18, weight=1)
+        frame.rowconfigure(1, weight=0)
+        frame.columnconfigure(0, minsize=80, weight=1) 
+        frame.columnconfigure(1, weight=0) 
+        frame.columnconfigure(2, weight=0) 
+        frame.columnconfigure(3, weight=0)
+        frame.columnconfigure(4, weight=1)
+        return frame
+    
+    # executes transportation command
+    def on_execute_shipment_command(self):
         pass 
     
-    # creates the country fields frame
-    def country_frame(self):
+    # creates the source country fields frame
+    def srcCountry_frame(self):
         frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")        
         
         ctk.CTkLabel(
-            frame, text="Country:", 
+            frame, text="Source Country:", 
             text_color="#FFFFFF", 
             font=ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"), 
             width=90, height=26
         ).grid(row=1, column=1, sticky="", padx=4, pady=4)
         
-        self.country_entry = ctk.CTkEntry(frame, placeholder_text="Enter source country...", fg_color=THEME_FG, text_color=THEME_FIELD_BG, font=ctk.CTkFont(family=THEME_FONT_FAMILY, size=12), width=200, height=30)
+        self.country_entry = ctk.CTkEntry(frame, placeholder_text="Enter source country", fg_color=THEME_FG, text_color=THEME_FIELD_BG, font=ctk.CTkFont(family=THEME_FONT_FAMILY, size=12), width=200, height=30)
         self.country_entry.grid(row=1, column=2, sticky="w", padx=4, pady=4)
         
         self.execute_command = ctk.CTkButton(
             frame, text="Execute", 
-            command=self.on_execute_country_command, 
+            command=self.on_execute_srcCountry_command, 
             fg_color="#79a267", 
             font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
             text_color=THEME_ACCENT_FG, width=80, height=30
@@ -185,32 +260,27 @@ class filter_tab(ctk.CTkFrame):
         frame.columnconfigure(4, weight=1)
         return frame
     
-    # executes country command
-    def on_execute_country_command(self):
+    # executes source country command
+    def on_execute_srcCountry_command(self):
         pass 
-
-    # creates the stock fields frame
-    def stock_frame(self):
-        frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")
-
+    
+    # creates the destination country fields frame
+    def destCountry_frame(self):
+        frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")        
+        
         ctk.CTkLabel(
-            frame, text="Stock Quantity(default: less than minimum stock level):", 
+            frame, text="Destination Country:", 
             text_color="#FFFFFF", 
             font=ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"), 
             width=90, height=26
         ).grid(row=1, column=1, sticky="", padx=4, pady=4)
         
-        self.stock_entry= tk.Spinbox(
-            frame, 
-            from_=0, to=999999, 
-            bg = THEME_ACCENT_FG,
-            font=ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold")
-        )
-        self.stock_entry.grid(row=1, column=2, sticky="ew", padx=4, pady=4)
+        self.country_entry = ctk.CTkEntry(frame, placeholder_text="Enter destination country", fg_color=THEME_FG, text_color=THEME_FIELD_BG, font=ctk.CTkFont(family=THEME_FONT_FAMILY, size=12), width=200, height=30)
+        self.country_entry.grid(row=1, column=2, sticky="w", padx=4, pady=4)
         
         self.execute_command = ctk.CTkButton(
             frame, text="Execute", 
-            command=self.on_execute_stock_command, 
+            command=self.on_execute_destCountry_command, 
             fg_color="#79a267", 
             font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
             text_color=THEME_ACCENT_FG, width=80, height=30
@@ -224,13 +294,54 @@ class filter_tab(ctk.CTkFrame):
         frame.columnconfigure(2, weight=0) 
         frame.columnconfigure(3, weight=0)
         frame.columnconfigure(4, weight=1)
-        
         return frame
     
-    # executes stock command
-    def on_execute_stock_command(self):
+    # executes source country command
+    def on_execute_destCountry_command(self):
         pass 
 
+    # creates a delivery frame   
+    def delivery_frame(self):
+        frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")
+        
+        self.category_option_var = ctk.StringVar()
+        self.category_option_var.set("preparing")
+        
+        ctk.CTkLabel(
+            frame, text="Transportation Type:", 
+            font = ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"),
+            text_color="#FFFFFF"
+        ).grid(row=1, column=1, padx=6, pady=6, sticky="w")
+        
+        self.category_option = ctk.CTkOptionMenu(
+            frame, 
+            values=["preparing", "packaged", "en route", "partial", "completed", "delayed"], variable=self.category_option_var, 
+            fg_color=THEME_ACCENT, text_color=THEME_ACCENT_FG, height=28
+        )
+        self.category_option.grid(row=1, column=2, sticky="ew", padx=4, pady=4)
+
+        self.execute_command = ctk.CTkButton(
+            frame, text="Execute", 
+            command=self.on_execute_delivery_command, 
+            fg_color="#79a267", 
+            font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
+            text_color=THEME_ACCENT_FG, width=80, height=30
+        )
+        self.execute_command.grid(row=1, column=3, sticky="ew", padx=4, pady=4)
+        
+        frame.rowconfigure(0, minsize=18, weight=1)
+        frame.rowconfigure(1, weight=0)
+        frame.columnconfigure(0, minsize=80, weight=1) 
+        frame.columnconfigure(1, weight=0) 
+        frame.columnconfigure(2, weight=0) 
+        frame.columnconfigure(3, weight=0)
+        frame.columnconfigure(4, weight=1)
+        return frame
+    
+    # executes source country command
+    def on_execute_delivery_command(self):
+        pass 
+  
     # creates the period fields frame
     def period_frame(self):
         frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")
