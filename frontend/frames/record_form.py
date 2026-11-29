@@ -40,14 +40,13 @@ class RecordForm(ctk.CTkFrame):
             sticky="w", padx=25, pady=(0, 25)
         )
 
-        # Sample form fields
-        fields = [
+        self.fields = [
             "Record ID",
             "Name",
             "Description"
         ]
 
-        for i, field in enumerate(fields, start=2):
+        for i, field in enumerate(self.fields, start=1):
 
             label = ctk.CTkLabel(
                 self,
@@ -155,9 +154,12 @@ class RecordForm(ctk.CTkFrame):
             entry.delete(0, "end")
 
         self.status.configure(text="")
-
-
-# Delete confirmation preview
+        
+    def set_fields(self, fields):
+        self.fields = fields.copy()
+     
+# Delete confirmation preview   
+# NOTE: this might need changing. The master.master.master is kinda diabolical T-T
 class DeleteRecord(ctk.CTkFrame):
 
     def __init__(self, master, **kwargs):
