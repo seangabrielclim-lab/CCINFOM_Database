@@ -1,6 +1,5 @@
 import customtkinter as ctk
 
-
 class LoginPreview(ctk.CTk):
 
     def __init__(self):
