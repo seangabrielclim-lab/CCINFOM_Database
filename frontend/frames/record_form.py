@@ -3,7 +3,7 @@ import customtkinter as ctk
 
 class RecordForm(ctk.CTkFrame):
 
-    def __init__(self, master, form_title="Sample Record Form", **kwargs):
+    def __init__(self, master, form_title="Sample Record Form", fields=None, **kwargs):
         super().__init__(master, **kwargs)
 
         self.columnconfigure(1, weight=1)
@@ -24,6 +24,9 @@ class RecordForm(ctk.CTkFrame):
             "Name",
             "Description"
         ]
+        
+        if fields is not None:
+            self.fields = fields.copy()
 
         for i, field in enumerate(self.fields, start=1):
 
