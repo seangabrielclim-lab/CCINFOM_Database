@@ -362,7 +362,11 @@ class add_tab(ctk.CTkFrame):
             padx=10, pady=10
         )
         
-        self.add_form.fields
+        self.add_form.set_fields(
+            [
+                ""
+            ])
+        self.add_form.fields()
                  
 # delete record tab
 class delete_tab(ctk.CTkFrame):
