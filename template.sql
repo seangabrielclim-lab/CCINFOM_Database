@@ -2,7 +2,7 @@ CREATE DATABASE IF NOT EXISTS pharmaflow;
 use pharmaflow;
 
 create table drugs_record(
-	product_code INT PRIMARY KEY,
+	product_code INT AUTO_INCREMENT PRIMARY KEY,
     product_name VARCHAR(100) NOT NULL,
     product_category VARCHAR(100) NOT NULL,
     product_price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
@@ -19,7 +19,7 @@ create table drugs_record(
 );    
 
 create table customers(
-	customer_code INT PRIMARY KEY,
+	customer_code INT AUTO_INCREMENT PRIMARY KEY,
     customer_name VARCHAR(150) NOT NULL,
     contact_number VARCHAR(20),
     customer_type ENUM ('illegal', 'legal') DEFAULT 'legal',
@@ -29,7 +29,7 @@ create table customers(
 );
 
 create table sales_record(
-	transaction_code INT,
+	transaction_code INT AUTO_INCREMENT,
     product_code INT,
     PRIMARY KEY (transaction_code, product_code),
     FOREIGN KEY (product_code) REFERENCES drugs_record(product_code),
@@ -44,7 +44,7 @@ create table sales_record(
 );
 
 CREATE TABLE transportation_record (
-    shipping_code INT PRIMARY KEY,
+    shipping_code INT AUTO_INCREMENT PRIMARY KEY,
     delivery_company_name VARCHAR(150) NOT NULL,
     transportation_method ENUM('air', 'sea', 'land') NOT NULL,
     transported_quantity INT NOT NULL,
@@ -79,7 +79,7 @@ ADD CONSTRAINT fk_transport_transaction
 FOREIGN KEY (transaction_code) REFERENCES sales_record(transaction_code);
 
 create table resupply_record(
-	supply_code INT PRIMARY KEY,
+	supply_code INT AUTO_INCREMENT PRIMARY KEY,
     product_code INT,
     FOREIGN KEY (product_code) REFERENCES drugs_record(product_code),
     quantity INT DEFAULT 0,
