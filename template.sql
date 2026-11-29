@@ -68,9 +68,15 @@ CREATE TABLE transportation_record (
 	) NOT NULL DEFAULT 'preparing',
     shipping_cost DECIMAL(10,2) NOT NULL,
     delivery_type ENUM('resupply', 'order') NOT NULL,
-    transaction_code INT,
-	FOREIGN KEY (transaction_code) REFERENCES sales_record(transaction_code)
+    transaction_code INT
 );
+
+ALTER TABLE sales_record
+ADD UNIQUE INDEX idx_transaction_code (transaction_code);
+
+ALTER TABLE transportation_record 
+ADD CONSTRAINT fk_transport_transaction
+FOREIGN KEY (transaction_code) REFERENCES sales_record(transaction_code);
 
 create table resupply_record(
 	supply_code INT PRIMARY KEY,
