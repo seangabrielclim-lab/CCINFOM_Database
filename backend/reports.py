@@ -40,3 +40,6 @@ def product_demand_report(db, quarter, fiscal_year):
         return [], STATUS_ERROR
     finally:
         cursor.close()
+
+
+
