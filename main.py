@@ -374,7 +374,8 @@ class Login(ctk.CTk):
     # Connect button preview
     def login_connection(self):
         password = self.password.get()
-        db, msg = init_database(password)
+        username = self.username.get()
+        db, msg = init_database(username, password)
         
         if (db==None):
             self.password.delete(0, "end")
