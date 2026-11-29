@@ -29,8 +29,9 @@ create table customers(
 );
 
 create table sales_record(
-	transaction_code INT PRIMARY KEY,
+	transaction_code INT,
     product_code INT,
+    PRIMARY KEY (transaction_code, product_code),
     FOREIGN KEY (product_code) REFERENCES drugs_record(product_code),
     customer_code INT,
     FOREIGN KEY (customer_code) REFERENCES customers(customer_code),
