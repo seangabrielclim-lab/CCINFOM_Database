@@ -29,13 +29,13 @@ class ReportFrame(ctk.CTkFrame):
         self.report_type = ctk.CTkOptionMenu(
             self.controls,
             values=[
+                "Quarterly Report",
+                "Fiscal Report",
+                "Monthly Report",
                 "Sample Report A",
                 "Sample Report B",
                 "Sample Report C",
-                "Sample Report D",
-                "Sample Report E",
-                "Sample Report F",
-                "Sample Report G"
+                "Sample Report D"
             ]
         )
         self.report_type.pack(
