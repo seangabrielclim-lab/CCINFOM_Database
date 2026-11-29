@@ -1,4 +1,6 @@
 import customtkinter as ctk
+from frontend import THEMES as theme
+
 
 class LoginPreview(ctk.CTk):
 
@@ -8,12 +10,12 @@ class LoginPreview(ctk.CTk):
         self.title("PharmaFlow - Login Preview")
         self.geometry("520x680")
         self.resizable(False, False)
-        self.configure(fg_color="#363636")
+        self.configure(fg_color=theme.THEME_BG)
 
         # Login card
         self.card = ctk.CTkFrame(
             self,
-            fg_color="#242424",
+            fg_color=theme.THEME_CARD_BG,
             corner_radius=20,
             width=400,
             height=600
@@ -31,38 +33,39 @@ class LoginPreview(ctk.CTk):
         ctk.CTkLabel(
             self.card,
             text="PharmaFlow",
-            font=("Helvetica", 32, "bold"),
-            text_color="#66a369"
+            font=(theme.THEME_FONT_FAMILY, 32, "bold"),
+            text_color=theme.THEME_PRIMARY
         ).pack(pady=(30, 5))
 
         ctk.CTkLabel(
             self.card,
             text="Database Management System",
-            text_color="#b0b0b0",
-            font=("Helvetica", 13)
+            text_color=theme.THEME_MUTED,
+            font=(theme.THEME_FONT_FAMILY, 13)
         ).pack()
 
         # Login heading
         ctk.CTkLabel(
             self.card,
             text="Database Login",
-            font=("Helvetica", 22, "bold")
+            font=(theme.THEME_FONT_FAMILY, 22, "bold"),
+            text_color=theme.THEME_TEXT
         ).pack(pady=(25, 5))
 
         ctk.CTkLabel(
             self.card,
             text="Enter your MySQL credentials.",
-            text_color="#b0b0b0"
+            text_color=theme.THEME_MUTED
         ).pack(pady=(0, 20))
 
-        # Username label
+        # Username
         ctk.CTkLabel(
             self.card,
             text="Username",
-            font=("Helvetica", 13)
+            font=(theme.THEME_FONT_FAMILY, 13),
+            text_color=theme.THEME_TEXT
         ).pack(anchor="w", padx=50)
 
-        # Username entry
         self.username = ctk.CTkEntry(
             self.card,
             placeholder_text="Enter username",
@@ -73,14 +76,14 @@ class LoginPreview(ctk.CTk):
         self.username.insert(0, "root")
         self.username.pack(pady=(5, 15))
 
-        # Password label
+        # Password
         ctk.CTkLabel(
             self.card,
             text="Password",
-            font=("Helvetica", 13)
+            font=(theme.THEME_FONT_FAMILY, 13),
+            text_color=theme.THEME_TEXT
         ).pack(anchor="w", padx=50)
 
-        # Password entry
         self.password = ctk.CTkEntry(
             self.card,
             placeholder_text="Enter password",
@@ -91,12 +94,13 @@ class LoginPreview(ctk.CTk):
 
         self.password.pack(pady=5)
 
-        # Show password checkbox
+        # Show password
         self.show_password = ctk.CTkCheckBox(
             self.card,
             text="Show password",
             command=self.toggle_password,
-            fg_color="#66a369"
+            fg_color=theme.THEME_PRIMARY,
+            hover_color=theme.THEME_PRIMARY_HOVER
         )
 
         self.show_password.pack(
@@ -111,9 +115,9 @@ class LoginPreview(ctk.CTk):
             text="Connect",
             width=300,
             height=45,
-            fg_color="#66a369",
-            hover_color="#528456",
-            font=("Helvetica", 15, "bold"),
+            fg_color=theme.THEME_PRIMARY,
+            hover_color=theme.THEME_PRIMARY_HOVER,
+            font=(theme.THEME_FONT_FAMILY, 15, "bold"),
             command=self.preview_connection
         )
 
@@ -123,7 +127,7 @@ class LoginPreview(ctk.CTk):
         self.status = ctk.CTkLabel(
             self.card,
             text="Database connection preview",
-            text_color="#b0b0b0",
+            text_color=theme.THEME_MUTED,
             wraplength=300
         )
 
@@ -133,23 +137,21 @@ class LoginPreview(ctk.CTk):
         ctk.CTkLabel(
             self.card,
             text="CCINFOM | Group 9",
-            text_color="#b0b0b0"
+            text_color=theme.THEME_MUTED
         ).pack(pady=(15, 0))
 
         ctk.CTkLabel(
             self.card,
             text="Academic Preview",
-            text_color="#808080"
+            text_color=theme.THEME_MUTED
         ).pack()
 
-    # Connect button preview
     def preview_connection(self):
         self.status.configure(
             text="Preview only - no database connection.",
-            text_color="#66a369"
+            text_color=theme.THEME_PRIMARY
         )
 
-    # Show or hide password
     def toggle_password(self):
         if self.show_password.get():
             self.password.configure(show="")
