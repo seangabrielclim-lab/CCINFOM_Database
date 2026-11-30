@@ -3,6 +3,8 @@ from tkcalendar import DateEntry
 from tkinter import ttk, messagebox
 from frontend import THEMES as theme
 import mysql.connector
+from backend.reports import generate_sales_report
+from backend.query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 
 class sales_report_frame(ctk.CTkFrame):
     def __init__(self, master, db, **kwargs):
@@ -220,73 +222,69 @@ class sales_report_frame(ctk.CTkFrame):
 
     #NOTE: place sql command here. Feel free to change the contents of this function
     def generate_report(self):
-
-        cursor = None
-
         try:
-            cursor = self.db.cursor()
+            selected_date = self.date_entry.get_date()
+            records, status = generate_sales_report(self.db, ((selected_date.month - 1) // 3) + 1, selected_date.year)
 
-            cursor.execute("""
-                SELECT product_id,
-                       product_name,
-                       quantity
-                FROM sample_products
-                ORDER BY product_id
-            """)
+            # Match the table columns to the selected report's query results.
+            columns = ('product', 'country', 'quantity', 'quarter', 'year')
+            self.table.configure(columns=columns)
+            self.table.heading("product", text="Product Name")
+            self.table.column("product", width=180, anchor="center")
+            self.table.heading("country", text="Destination Country")
+            self.table.column("country", width=180, anchor="center")
+            self.table.heading("quantity", text="Quantity Sold")
+            self.table.column("quantity", width=180, anchor="center")
+            self.table.heading("quarter", text="Quarter")
+            self.table.column("quarter", width=180, anchor="center")
+            self.table.heading("year", text="Year")
+            self.table.column("year", width=180, anchor="center")
 
-            records = cursor.fetchall()
-
-            total_products = len(records)
-
-            total_quantity = sum(
-                record[2] for record in records
-            )
-
-            # Clear previous results
             for item in self.table.get_children():
                 self.table.delete(item)
 
-            # Display current results
+            if status == STATUS_ERROR:
+                self.status.configure(
+                    text="Failed to generate report. Check the database connection.",
+                    text_color=theme.THEME_ERROR
+                )
+                messagebox.showerror(
+                    "Report Error",
+                    "The report could not be generated. Check the application console for details."
+                )
+                return
+
             for index, record in enumerate(records):
-
                 tag = "even" if index % 2 == 0 else "odd"
+                self.table.insert("", "end", values=record, tags=(tag,))
 
-                self.table.insert(
-                    "",
-                    "end",
-                    values=record,
-                    tags=(tag,)
+            # Update this report's summary cards.
+            self.products_label.configure(text=str(sum(record[2] for record in records)))
+
+            if status == STATUS_EMPTY or not records:
+                self.status.configure(
+                    text="No records found for the selected period.",
+                    text_color=theme.THEME_MUTED
+                )
+            else:
+                self.status.configure(
+                    text=f"Report generated successfully. {len(records)} sales records found.",
+                    text_color=theme.THEME_SUCCESS
                 )
 
-            self.products_label.configure(
-                text=str(total_products)
-            )
-
-            self.quantity_label.configure(
-                text=str(total_quantity)
-            )
-
+        except (ValueError, TypeError) as error:
             self.status.configure(
-                text=f"Report generated successfully. {total_products} products found.",
-                text_color=theme.THEME_SUCCESS
+                text="Invalid report period.",
+                text_color=theme.THEME_ERROR
             )
+            messagebox.showerror("Invalid Date", str(error))
 
         except mysql.connector.Error as error:
-
             self.status.configure(
                 text="Failed to generate report.",
                 text_color=theme.THEME_ERROR
             )
-
-            messagebox.showerror(
-                "Database Error",
-                str(error)
-            )
-
-        finally:
-
-            if cursor is not None:
-                cursor.close()
+            messagebox.showerror("Database Error", str(error))
 
     def clear_report(self):
 

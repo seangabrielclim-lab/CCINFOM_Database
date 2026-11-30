@@ -1,3 +1,4 @@
+DROP DATABASE IF EXISTS pharmaflow;
 CREATE DATABASE IF NOT EXISTS pharmaflow;
 use pharmaflow;
 
@@ -93,8 +94,109 @@ create table resupply_record(
     
 );
 
+INSERT INTO drugs_record
+  (product_name, product_category, product_price, quantity_in_stock, minimum_stock_level)
+VALUES
+  ('paracetamol', 'legal', 5.50, 500, 500),
+  ('warfarin', 'legal', 22.00, 5, 5),
+  ('fexofenadine', 'legal', 95.00, 5, 5),
+  ('etoricoxib', 'legal', 94.00, 5, 5),
+  ('epinephrine', 'legal', 145.00, 5, 5),
+  ('2,4-dichlorobenzyl alcohol', 'legal', 73.00, 60, 60),
+  ('Ibuprofen', 'legal', 17.00, 100, 100),
+  ('hyoscine n butyl bromide', 'legal', 114.00, 150, 150),
+  ('lactase', 'legal', 298.00, 100, 100),
+  ('amlodipine', 'legal', 41.00, 700, 700);
+
 ALTER TABLE sales_record 
 ADD CONSTRAINT shipping_code
 FOREIGN KEY(shipping_code) REFERENCES transportation_record(shipping_code);
+
+-- ============================================================
+-- SEED DATA
+-- Load order matters: sales and transportation reference each
+-- other, so sales go in first with shipping_code NULL, then
+-- transportation, then the sales rows get linked back.
+-- ============================================================
+
+-- customers (codes 1-10)
+INSERT INTO customers
+  (customer_name, contact_number, customer_type, registration_date, country, age)
+VALUES
+  ('optimus prime',    '0917-482-6305', 'legal',   '2000-02-15', 'America',  40),
+  ('Megatron',         '0928-615-7943', 'legal',   '2000-05-14', 'America',  41),
+  ('soundwave',        '0935-271-8460', 'legal',   '1984-01-01', 'Spain',    38),
+  ('jazz',             '0946-803-1257', 'legal',   '2002-09-06', 'Brazil',   36),
+  ('grimlock',         '0951-739-2846', 'legal',   '1985-10-17', 'Scotland', 45),
+  ('Walter White',     '0962-418-5730', 'illegal', '2005-04-04', 'Canada',   50),
+  ('Jessie Pinkman',   '0975-826-1943', 'illegal', '2005-05-04', 'Canada',   25),
+  ('Gus Fring',        '0981-354-7629', 'illegal', '1970-08-18', 'Mexico',   45),
+  ('Mike Ehrmantraut', '0992-647-3185', 'illegal', '2001-09-27', 'America',  64),
+  ('Saul Goodman',     '0908-193-5274', 'illegal', '2000-10-31', 'America',  42);
+
+-- sales_record (transaction codes 1-10, shipping_code linked later)
+INSERT INTO sales_record
+  (product_code, customer_code, quantity_sold, date_sold, order_status, order_destination)
+VALUES
+  (1,  1,  200, '2026-02-01', 'completed', 'Houston, America'),
+  (2,  2,    3, '2026-02-14', 'completed', 'Dallas, America'),
+  (3,  3,    2, '2026-04-09', 'completed', 'Taguig City (pickup)'),
+  (4,  4,    3, '2026-05-02', 'completed', 'Sao Paulo, Brazil'),
+  (5,  5,    4, '2026-06-17', 'completed', 'Glasgow, Scotland'),
+  (6,  6,   40, '2026-07-04', 'completed', 'Toronto, Canada'),
+  (7,  7,    8, '2026-08-11', 'completed', 'Taguig City (pickup)'),
+  (8,  8,   60, '2026-10-06', 'completed', 'Mexico City, Mexico'),
+  (9,  9,   30, '2026-10-28', 'pending',   'Albuquerque, America'),
+  (10, 10, 100, '2026-11-25', 'pending',   'Albuquerque, America');
+
+-- transportation_record
+-- shipping codes 1-10 = resupply shipments (inbound to Manila)
+-- shipping codes 11-18 = order shipments (outbound, tied to sales 1,2,4,5,6,8,9,10)
+INSERT INTO transportation_record
+  (delivery_company_name, transportation_method, transported_quantity,
+   origin_country, origin_city, destination_country, destination_city,
+   dispatch_date, expected_delivery_date, actual_delivery_date,
+   delivery_status, shipping_cost, delivery_type, transaction_code)
+VALUES
+  -- resupply
+  ('PharmaAir Cargo',          'air', 500, 'India',       'Mumbai',      'Philippines', 'Manila', '2026-01-05', '2026-01-12', '2026-01-12', 'completed', 1850.00, 'resupply', NULL),
+  ('BlueWave Freight',         'sea',  15, 'Germany',     'Hamburg',     'Philippines', 'Manila', '2026-01-20', '2026-02-03', '2026-02-10', 'partial',    760.00, 'resupply', NULL),
+  ('PharmaAir Cargo',          'air',  30, 'Switzerland', 'Zurich',      'Philippines', 'Manila', '2026-02-10', '2026-02-18', '2026-02-18', 'completed',  980.00, 'resupply', NULL),
+  ('BlueWave Freight',         'sea',  10, 'Singapore',   'Singapore',   'Philippines', 'Manila', '2026-02-20', '2026-03-05', '2026-03-12', 'partial',    640.00, 'resupply', NULL),
+  ('PharmaAir Cargo',          'air',  20, 'America',     'Memphis',     'Philippines', 'Manila', '2026-03-25', '2026-04-01', '2026-04-01', 'completed', 2100.00, 'resupply', NULL),
+  ('BlueWave Freight',         'sea', 120, 'Philippines', 'Cebu City',   'Philippines', 'Manila', '2026-04-15', '2026-04-22', '2026-04-22', 'completed',  450.00, 'resupply', NULL),
+  ('BlueWave Freight',         'sea', 200, 'China',       'Shanghai',    'Philippines', 'Manila', '2026-04-20', '2026-05-14', '2026-05-20', 'partial',   1200.00, 'resupply', NULL),
+  ('PharmaAir Cargo',          'air', 150, 'Japan',       'Tokyo',       'Philippines', 'Manila', '2026-06-02', '2026-06-09', '2026-06-09', 'completed', 1320.00, 'resupply', NULL),
+  ('BlueWave Freight',         'sea', 200, 'Belgium',     'Antwerp',     'Philippines', 'Manila', '2026-11-20', '2026-12-20', NULL,         'preparing', 1650.00, 'resupply', NULL),
+  ('BlueWave Freight',         'sea', 700, 'India',       'Chennai',     'Philippines', 'Manila', '2026-07-25', '2026-08-15', '2026-08-15', 'completed', 2300.00, 'resupply', NULL),
+  -- orders
+  ('TransPacific Air Freight', 'air', 200, 'Philippines', 'Manila', 'America',  'Houston',     '2026-02-03', '2026-02-10', '2026-02-09', 'completed', 1450.00, 'order', 1),
+  ('TransPacific Air Freight', 'air',   3, 'Philippines', 'Manila', 'America',  'Dallas',      '2026-02-16', '2026-02-22', '2026-02-22', 'completed',  620.00, 'order', 2),
+  ('BlueWave Freight',         'sea',   3, 'Philippines', 'Manila', 'Brazil',   'Sao Paulo',   '2026-05-05', '2026-06-10', '2026-06-12', 'completed',  540.00, 'order', 4),
+  ('TransPacific Air Freight', 'air',   4, 'Philippines', 'Manila', 'Scotland', 'Glasgow',     '2026-06-19', '2026-06-26', '2026-06-25', 'completed',  890.00, 'order', 5),
+  ('BlueWave Freight',         'sea',  40, 'Philippines', 'Manila', 'Canada',   'Toronto',     '2026-07-06', '2026-08-05', '2026-08-03', 'completed',  710.00, 'order', 6),
+  ('BlueWave Freight',         'sea',  60, 'Philippines', 'Manila', 'Mexico',   'Mexico City', '2026-10-08', '2026-11-05', '2026-11-04', 'completed',  830.00, 'order', 8),
+  ('BlueWave Freight',         'sea',  30, 'Philippines', 'Manila', 'America',  'Albuquerque', '2026-11-02', '2026-11-20', NULL,         'en route',   780.00, 'order', 9),
+  ('PharmaAir Cargo',          'air', 100, 'Philippines', 'Manila', 'America',  'Albuquerque', '2026-11-28', '2026-12-15', NULL,         'preparing', 1100.00, 'order', 10);
+
+-- link each sale to its shipment (sales 3 and 7 are pickups, so they stay NULL)
+UPDATE sales_record s
+JOIN transportation_record t ON t.transaction_code = s.transaction_code
+SET s.shipping_code = t.shipping_code;
+
+-- resupply_record (shipping codes 1-10)
+INSERT INTO resupply_record
+  (product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id)
+VALUES
+  (1,  500, '2026-01-12', '2026-01-12', 500,  1, 'complete',   1001),
+  (2,   20, '2026-02-03', '2026-02-10',  15,  2, 'incomplete', 1002),
+  (3,   30, '2026-02-18', '2026-02-18',  30,  3, 'complete',   1003),
+  (4,   25, '2026-03-05', '2026-03-12',  10,  4, 'incomplete', 1004),
+  (5,   20, '2026-04-01', '2026-04-01',  20,  5, 'complete',   1005),
+  (6,  120, '2026-04-22', '2026-04-22', 120,  6, 'complete',   1006),
+  (7,  300, '2026-05-14', '2026-05-20', 200,  7, 'incomplete', 1007),
+  (8,  150, '2026-06-09', '2026-06-09', 150,  8, 'complete',   1008),
+  (9,  200, NULL,         NULL,           0,  9, 'locked',     1009),
+  (10, 700, '2026-08-15', '2026-08-15', 700, 10, 'complete',   1010);
 
 SHOW TABLES;
