@@ -3,6 +3,8 @@ from tkcalendar import DateEntry
 from tkinter import ttk, messagebox
 from frontend import THEMES as theme
 import mysql.connector
+from backend.reports import generate_delivery_status_report
+from backend.query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 
 class delivery_report_frame(ctk.CTkFrame):
     def __init__(self, master, db, **kwargs):
@@ -89,7 +91,17 @@ class delivery_report_frame(ctk.CTkFrame):
         )
         self.category_option.pack(side="left", padx=(20, 6))
         
-        self.date_entry = DateEntry(buttons, date_pattern="yyy-mm-dd").pack(side="left", padx=(20, 6))
+        self.date_entry = DateEntry(buttons, date_pattern="yyyy-mm-dd")
+        self.date_entry.pack(side="left", padx=(20, 6))
+
+        self.execute_command = ctk.CTkButton(
+            buttons, text="Execute", 
+            command=self.generate_report, 
+            fg_color="#79a267", 
+            font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
+            text_color=theme.THEME_ACCENT_FG, width=80, height=30
+        )
+        self.execute_command.pack(side="left", padx=(20, 6))
         
 
         # Table container
@@ -193,8 +205,8 @@ class delivery_report_frame(ctk.CTkFrame):
 
         card = ctk.CTkFrame(
             master,
-            fg_color=theme.THEME_CARD_BG,
-            corner_radius=theme.THEME_CORNER_RADIUS
+            fg_color=theme.THEME_BG,
+            corner_radius=12
         )
 
         card.grid(
@@ -224,73 +236,23 @@ class delivery_report_frame(ctk.CTkFrame):
 
     #NOTE: place sql command here. Feel free to change the contents of this function
     def generate_report(self):
+        picked = self.date_entry.get_date()
+        records, status = generate_delivery_status_report(self.db, picked.month, picked.year)
 
-        cursor = None
+        if status == STATUS_ERROR:
+            self.status.configure(text="Failed to generate report.",
+                                text_color=theme.THEME_ERROR)
+            return
 
-        try:
-            cursor = self.db.cursor()
+        completed, pending, delayed = records[0]   # one row, three counts
 
-            cursor.execute("""
-                SELECT product_id,
-                       product_name,
-                       quantity
-                FROM sample_products
-                ORDER BY product_id
-            """)
+        self.completed_label.configure(text=str(completed))
+        self.pending_label.configure(text=str(pending))
+        self.delayed_label.configure(text=str(delayed))
 
-            records = cursor.fetchall()
-
-            total_products = len(records)
-
-            total_quantity = sum(
-                record[2] for record in records
-            )
-
-            # Clear previous results
-            for item in self.table.get_children():
-                self.table.delete(item)
-
-            # Display current results
-            for index, record in enumerate(records):
-
-                tag = "even" if index % 2 == 0 else "odd"
-
-                self.table.insert(
-                    "",
-                    "end",
-                    values=record,
-                    tags=(tag,)
-                )
-
-            self.products_label.configure(
-                text=str(total_products)
-            )
-
-            self.quantity_label.configure(
-                text=str(total_quantity)
-            )
-
-            self.status.configure(
-                text=f"Report generated successfully. {total_products} products found.",
-                text_color=theme.THEME_SUCCESS
-            )
-
-        except mysql.connector.Error as error:
-
-            self.status.configure(
-                text="Failed to generate report.",
-                text_color=theme.THEME_ERROR
-            )
-
-            messagebox.showerror(
-                "Database Error",
-                str(error)
-            )
-
-        finally:
-
-            if cursor is not None:
-                cursor.close()
+        self.status.configure(
+            text=f"Report generated for {picked.strftime('%B %Y')}.",
+            text_color=theme.THEME_SUCCESS)
 
     def clear_report(self):
 

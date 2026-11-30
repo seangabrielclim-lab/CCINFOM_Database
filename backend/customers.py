@@ -1,4 +1,4 @@
-from backend.query_status import STATUS_ERROR, STATUS_EMPTY, STATUS_NOT_EMPTY
+from query_status import STATUS_ERROR, STATUS_EMPTY, STATUS_NOT_EMPTY
 import mysql.connector
 
 def add_customer(db, customer_id, customer_name, contact_info, address):

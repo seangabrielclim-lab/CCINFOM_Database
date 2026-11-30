@@ -3,6 +3,7 @@ from tkcalendar import DateEntry
 from tkinter import ttk, messagebox
 from frontend import THEMES as theme
 import mysql.connector
+from backend.reports import generate_transportation_usage_report
 
 class transportation_report_frame(ctk.CTkFrame):
     def __init__(self, master, db, **kwargs):
@@ -91,6 +92,14 @@ class transportation_report_frame(ctk.CTkFrame):
         
         self.date_entry = DateEntry(buttons, date_pattern="yyy-mm-dd").pack(side="left", padx=(20, 6))
 
+        self.execute_command = ctk.CTkButton(
+            buttons, text="Execute", 
+            command=self.generate_report, 
+            fg_color="#79a267", 
+            font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
+            text_color=theme.THEME_ACCENT_FG, width=80, height=30
+        )
+        self.execute_command.pack(side="left", padx=(20, 6))
         
 
         # Table container
@@ -194,8 +203,8 @@ class transportation_report_frame(ctk.CTkFrame):
 
         card = ctk.CTkFrame(
             master,
-            fg_color=theme.THEME_CARD_BG,
-            corner_radius=theme.THEME_CORNER_RADIUS
+            fg_color=theme.THEME_BG,
+            corner_radius=12
         )
 
         card.grid(
@@ -230,17 +239,7 @@ class transportation_report_frame(ctk.CTkFrame):
         cursor = None
 
         try:
-            cursor = self.db.cursor()
-
-            cursor.execute("""
-                SELECT product_id,
-                       product_name,
-                       quantity
-                FROM sample_products
-                ORDER BY product_id
-            """)
-
-            records = cursor.fetchall()
+            records = generate_transportation_usage_report(self.db, self.category_option_var[1], self.category_option_var[0])
 
             total_products = len(records)
 

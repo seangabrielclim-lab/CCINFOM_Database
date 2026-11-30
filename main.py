@@ -49,7 +49,7 @@ class PharmaFlow(ctk.CTkToplevel):
 
         # Header
         self.header = ctk.CTkFrame(
-            self, fg_color=themes.THEME_PRIMARY, height=50
+            self, fg_color="#66a369", height=50
         )
         self.header.grid(
             row=0, column=0, columnspan=2,
@@ -250,12 +250,12 @@ class Login(ctk.CTk):
         self.title("PharmaFlow - Login")
         self.geometry("520x680")
         self.resizable(False, False)
-        self.configure(fg_color=themes.THEME_BG)
+        self.configure(fg_color="#363636")
 
         # Login card
         self.card = ctk.CTkFrame(
             self,
-            fg_color=themes.THEME_CARD_BG,
+            fg_color="#242424",
             corner_radius=20,
             width=400,
             height=600
@@ -274,7 +274,7 @@ class Login(ctk.CTk):
             self.card,
             text="PharmaFlow",
             font=("Helvetica", 32, "bold"),
-            text_color=themes.THEME_PRIMARY
+            text_color="#66a369"
         ).pack(pady=(30, 5))
 
         ctk.CTkLabel(
@@ -354,7 +354,7 @@ class Login(ctk.CTk):
             width=300,
             height=45,
             fg_color="#66a369",
-            hover_color=themes.THEME_PRIMARY_HOVER,
+            hover_color="#528456",
             font=("Helvetica", 15, "bold"),
             command=self.login_connection
         )
@@ -364,8 +364,8 @@ class Login(ctk.CTk):
         # Status message
         self.status = ctk.CTkLabel(
             self.card,
-            text="Enter your credentials to continue.",
-            text_color=themes.THEME_MUTED,
+            text="Database connection preview",
+            text_color="#b0b0b0",
             wraplength=300
         )
 
@@ -375,12 +375,12 @@ class Login(ctk.CTk):
         ctk.CTkLabel(
             self.card,
             text="CCINFOM | Group 9",
-            text_color=themes.THEME_MUTED
+            text_color="#b0b0b0"
         ).pack(pady=(15, 0))
 
         ctk.CTkLabel(
             self.card,
-            text="Database Application Project",
+            text="Academic Preview",
             text_color="#808080"
         ).pack()
 
@@ -394,7 +394,7 @@ class Login(ctk.CTk):
             self.password.delete(0, "end")
             self.status.configure(
                 text=msg,
-                text_color=themes.THEME_ERROR
+                text_color="#66a369"
             )
             self.status.configure(text=msg)
         else:
