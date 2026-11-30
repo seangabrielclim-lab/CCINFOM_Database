@@ -3,7 +3,7 @@ from tkcalendar import DateEntry
 from tkinter import ttk, messagebox
 from frontend import THEMES as theme
 import mysql.connector
-from backend.reports import generate_supply_distribution_report
+from backend.reports import generate_inventory_summary
 from backend.query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 
 
@@ -16,7 +16,7 @@ class supply_report_frame(ctk.CTkFrame):
         # Heading
         ctk.CTkLabel(
             self,
-            text="Supply Summary Report",
+            text="Inventory Summary Report",
             font=(theme.THEME_FONT_FAMILY, 24, "bold")
         ).pack(anchor="w", padx=25, pady=(25, 5))
 
@@ -32,7 +32,7 @@ class supply_report_frame(ctk.CTkFrame):
 
         self.quantity_label = self.create_card(
             summary,
-            "Total Quantity Distributed",
+            "Total Quantity in Stock",
             0
         )
 
@@ -60,35 +60,6 @@ class supply_report_frame(ctk.CTkFrame):
             fg_color="#555555",
             command=self.clear_report
         ).pack(side="left")
-        
-        # creates a category 
-        self.category_option_var = ctk.StringVar()
-        self.category_option_var.set("Fiscal")
-        
-        ctk.CTkLabel(
-            buttons, text="Period:", 
-            font = ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold"),
-            text_color="#FFFFFF"
-        ).pack(side="left", padx=(20, 6))
-        
-        self.category_option = ctk.CTkOptionMenu(
-            buttons, 
-            values=["Fiscal", "Quarterly"], variable=self.category_option_var,
-            fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
-        )
-        self.category_option.pack(side="left", padx=(20, 6))
-        
-        self.date_entry = DateEntry(buttons, date_pattern="yyyy-mm-dd")
-        self.date_entry.pack(side="left", padx=(20, 6))
-
-        self.execute_command = ctk.CTkButton(
-            buttons, text="Execute", 
-            command=self.generate_report, 
-            fg_color="#79a267", 
-            font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
-            text_color=theme.THEME_ACCENT_FG, width=80, height=30
-        )
-        self.execute_command.pack(side="left", padx=(20, 6))
         
 
         # Table container
@@ -224,69 +195,44 @@ class supply_report_frame(ctk.CTkFrame):
 
     #NOTE: place sql command here. Feel free to change the contents of this function
     def generate_report(self):
-        try:
-            selected_date = self.date_entry.get_date()
-            records, status = generate_supply_distribution_report(self.db, ((selected_date.month - 1) // 3) + 1, selected_date.year)
+        self.clear_report()
 
-            # Match the table columns to the selected report's query results.
-            columns = ('product', 'country', 'quantity', 'quarter', 'year')
-            self.table.configure(columns=columns)
-            self.table.heading("product", text="Product Name")
-            self.table.column("product", width=180, anchor="center")
-            self.table.heading("country", text="Destination Country")
-            self.table.column("country", width=180, anchor="center")
-            self.table.heading("quantity", text="Quantity Distributed")
-            self.table.column("quantity", width=180, anchor="center")
-            self.table.heading("quarter", text="Quarter")
-            self.table.column("quarter", width=180, anchor="center")
-            self.table.heading("year", text="Year")
-            self.table.column("year", width=180, anchor="center")
-
-            for item in self.table.get_children():
-                self.table.delete(item)
-
-            if status == STATUS_ERROR:
-                self.status.configure(
-                    text="Failed to generate report. Check the database connection.",
-                    text_color=theme.THEME_ERROR
-                )
-                messagebox.showerror(
-                    "Report Error",
-                    "The report could not be generated. Check the application console for details."
-                )
-                return
-
-            for index, record in enumerate(records):
-                tag = "even" if index % 2 == 0 else "odd"
-                self.table.insert("", "end", values=record, tags=(tag,))
-
-            # Update this report's summary cards.
-            self.quantity_label.configure(text=str(sum(record[2] for record in records)))
-
-            if status == STATUS_EMPTY or not records:
-                self.status.configure(
-                    text="No records found for the selected period.",
-                    text_color=theme.THEME_MUTED
-                )
-            else:
-                self.status.configure(
-                    text=f"Report generated successfully. {len(records)} supply records found.",
-                    text_color=theme.THEME_SUCCESS
-                )
-
-        except (ValueError, TypeError) as error:
-            self.status.configure(
-                text="Invalid report period.",
-                text_color=theme.THEME_ERROR
+        if self.db is None or not self.db.is_connected():
+            messagebox.showerror(
+                "Database Error",
+                "Database connection unavailable."
             )
-            messagebox.showerror("Invalid Date", str(error))
+            return
 
-        except mysql.connector.Error as error:
+        records, status = generate_inventory_summary(self.db)
+
+        if status == STATUS_ERROR:
             self.status.configure(
                 text="Failed to generate report.",
                 text_color=theme.THEME_ERROR
             )
-            messagebox.showerror("Database Error", str(error))
+            return
+
+        for index, record in enumerate(records):
+            tag = "even" if index % 2 == 0 else "odd"
+
+            self.table.insert(
+                "",
+                "end",
+                values=record,
+                tags=(tag,)
+            )
+
+        total = sum(record[2] for record in records)
+
+        self.quantity_label.configure(
+            text=f"{total:,}"
+        )
+
+        self.status.configure(
+            text=f"Report generated. {len(records)} products found.",
+            text_color=theme.THEME_SUCCESS
+        )
 
     def clear_report(self):
 

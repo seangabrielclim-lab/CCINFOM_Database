@@ -226,3 +226,38 @@ def generate_destination_report(db, quarter, fiscal_year):
         return [], STATUS_ERROR
     finally:
         cursor.close()
+
+def generate_inventory_summary(db):
+    cursor = db.cursor()
+
+    query = """
+        SELECT product_code,
+               product_name,
+               quantity_in_stock
+        FROM drugs_record
+        WHERE product_category = 'legal'
+        AND LOWER(product_name) IN (
+            'paracetamol', 'warfarin',
+            'fexofenadine', 'etoricoxib',
+            'epinephrine', 'ibuprofen',
+            '2,4-dichlorobenzyl alcohol',
+            'hyoscine n butyl bromide',
+            'lactase', 'amlodipine'
+        )
+        ORDER BY product_code
+    """
+
+    try:
+        cursor.execute(query)
+        records = cursor.fetchall()
+
+        return records, (
+            STATUS_NOT_EMPTY if records else STATUS_EMPTY
+        )
+
+    except mysql.connector.Error as e:
+        print(e)
+        return [], STATUS_ERROR
+
+    finally:
+        cursor.close()
