@@ -5,11 +5,9 @@ from tkinter import messagebox
 from frontend import THEMES as themes
 from tkcalendar import DateEntry
 from frontend.frames.record_table import RecordTable
-from frontend.frames.record_forms.customer_record_form import (
-    RecordForm,
-    DeleteRecord,
-    UpdateForm
-)
+from frontend.frames.record_forms.customer_record_form import (RecordForm,DeleteRecord,UpdateForm)
+from backend.customers import get_all_customers
+from backend.query_status import STATUS_ERROR
 
 THEME_BG = themes.THEME_BG
 THEME_FG = themes.THEME_FG
@@ -356,8 +354,17 @@ class filter_tab(ctk.CTkFrame):
                 cursor.close()
 
     def on_execute_viewAll_command(self):
-        self.load_customers()
+        records, status = get_all_customers(self.db)
 
+        if status == STATUS_ERROR:
+            messagebox.showerror(
+                "Database Error",
+                "Unable to retrieve customer records."
+            )
+            return
+
+        self.table.load_data(records)
+    
     # Customer type filter
     def category_frame(self):
         frame = ctk.CTkFrame(

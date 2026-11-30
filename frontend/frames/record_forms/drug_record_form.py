@@ -1,9 +1,10 @@
 import customtkinter as ctk
 import tkinter as tk
+import mysql.connector
 from tkinter import messagebox
 from frontend import THEMES as theme
 from decimal import Decimal, InvalidOperation
-from backend.drugs import update_drug, add_drug, del_drug
+from backend.drugs import update_drug, add_drug
 
 class RecordForm(ctk.CTkFrame):
     def __init__(self, master, form_title="Sample Record Form",
@@ -128,6 +129,50 @@ class RecordForm(ctk.CTkFrame):
             self.status.configure(text="Please enter valid product details.", text_color="#e77474")
             messagebox.showerror("Error", "Please enter valid product details.", parent=self.winfo_toplevel())
             return
+
+        cursor = None
+
+        try:
+            cursor = self.db.cursor()
+
+            cursor.execute("""
+                SELECT product_code
+                FROM drugs_record
+                WHERE LOWER(TRIM(product_name)) = %s
+                AND product_category = 'legal'
+                LIMIT 1
+            """, (name,))
+
+            if cursor.fetchone() is not None:
+                msg = (
+                    "This product already exists. "
+                    "Please use Update Record instead."
+                )
+
+                self.status.configure(
+                    text=msg,
+                    text_color="#e77474"
+                )
+
+                messagebox.showwarning(
+                    "Duplicate Product",
+                    msg,
+                    parent=self.winfo_toplevel()
+                )
+                return
+
+        except mysql.connector.Error:
+            messagebox.showerror(
+                "Database Error",
+                "Unable to check for duplicate products."
+            )
+            return
+
+        finally:
+            if cursor is not None:
+                cursor.close()
+
+
         if add_drug(self.db, name, category, price, quantity, minimum):
             self.clear()
             self.status.configure(text="Record added successfully.", text_color="#66a369")
@@ -177,27 +222,17 @@ class DeleteRecord(ctk.CTkFrame):
         ).grid(row=2, column=1, padx=20, pady=10)
         
     def on_confirmation(self):
-        parent = self.winfo_toplevel()
-        try:
-            product_code = int(self.id.get().strip())
-            if not 0 < product_code <= 2147483647:
-                raise ValueError
-        except ValueError:
-            messagebox.showerror("Invalid Input", "Enter a valid record ID.", parent=parent)
+        id = self.id.get().strip()
+        if not id.isdecimal() or int(id) <= 0:
+            messagebox.showerror("Invalid Input", "Enter a valid record ID.", parent=self.winfo_toplevel())
             return
-        if self.db is None or not self.db.is_connected():
-            messagebox.showerror("Error", "Database connection unavailable.", parent=parent)
-            return
-        if messagebox.askyesno("Delete Confirmation", f"Delete product {product_code}?", parent=parent):
-            self.delete_record(product_code)
-
-    def delete_record(self, product_code):
-        parent = self.winfo_toplevel()
-        if del_drug(self.db, product_code):
-            self.id.delete(0, "end")
-            messagebox.showinfo("Delete Successful", "Record deleted successfully.", parent=parent)
-        else:
-            messagebox.showwarning("Delete Unsuccessful", "No record deleted. The product may be referenced, missing, ineligible, or a database error occurred.", parent=parent)
+        if messagebox.askyesno("Delete Confirmation", "Are you sure you want to delete this record?", parent=self.winfo_toplevel()):
+            self.delete_record(id)
+        
+        
+    #NOTE: place delete sql function here
+    def delete_record(self, id):
+        messagebox.showwarning("Delete Unavailable", "Deletion is not connected to the database yet. No record was deleted.", parent=self.winfo_toplevel())
 
 class confirmation:
     def __init__(self, master, id="", on_confirm=None):

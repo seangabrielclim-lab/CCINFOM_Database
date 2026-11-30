@@ -95,24 +95,38 @@ def get_customer(db, customer_id):
 
 
 def get_all_customers(db):
-    cursor = db.cursor()
-
-    query = """
-        SELECT *
-        FROM customers_record
-    """
+    cursor = None
 
     try:
+        cursor = db.cursor()
+
+        query = """
+            SELECT customer_code,
+                   customer_name,
+                   customer_type,
+                   registration_date,
+                   country,
+                   age
+            FROM customers
+            WHERE customer_type = 'legal'
+            ORDER BY customer_code
+        """
+
         cursor.execute(query)
-        customers = cursor.fetchall()
-        if customers:
-            return customers, STATUS_NOT_EMPTY
-        return customers, STATUS_EMPTY
+        records = cursor.fetchall()
+
+        if records:
+            return records, STATUS_NOT_EMPTY
+
+        return [], STATUS_EMPTY
+
     except mysql.connector.Error as e:
         print(e)
         return [], STATUS_ERROR
+
     finally:
-        cursor.close()
+        if cursor is not None:
+            cursor.close()
 
 def filtered_by_country(db, country):
     cursor = db.cursor()

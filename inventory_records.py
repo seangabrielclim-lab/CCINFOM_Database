@@ -104,6 +104,7 @@ class InventoryRecords(ctk.CTkFrame):
 
         # Database columns
         columns = (
+            "row_number",
             "product_code",
             "product_name",
             "product_category",
@@ -121,6 +122,7 @@ class InventoryRecords(ctk.CTkFrame):
         )
 
         headings = (
+            "No.",
             "Product Code",
             "Product Name",
             "Category",
@@ -131,6 +133,7 @@ class InventoryRecords(ctk.CTkFrame):
         )
 
         widths = (
+            60,
             130,
             250,
             110,
@@ -302,7 +305,7 @@ class InventoryRecords(ctk.CTkFrame):
                 self.table.insert(
                     "",
                     "end",
-                    values=values,
+                    values=[index + 1] + values,
                     tags=(tag,)
                 )
 
