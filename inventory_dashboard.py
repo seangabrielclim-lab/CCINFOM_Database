@@ -3,9 +3,9 @@ from tkinter import ttk
 from frontend import THEMES as theme
 
 from inventory_records import InventoryRecords
-from inventory_form import InventoryForm
+from drug_lookup_form import InventoryForm
 from inventory_reports import InventoryReports
-
+from drug_reference import DrugReference
 
 
 class InventoryDashboard(ctk.CTkToplevel):
@@ -40,8 +40,12 @@ class InventoryDashboard(ctk.CTkToplevel):
         )
 
         self.header.grid(
-            row=0, column=0, columnspan=2,
-            sticky="ew", padx=15, pady=15
+            row=0,
+            column=0,
+            columnspan=2,
+            sticky="ew",
+            padx=15,
+            pady=15
         )
 
         ctk.CTkLabel(
@@ -76,7 +80,8 @@ class InventoryDashboard(ctk.CTkToplevel):
         )
 
         self.sidebar.grid(
-            row=1, column=0,
+            row=1,
+            column=0,
             sticky="ns",
             padx=(15, 5),
             pady=(0, 15)
@@ -114,6 +119,7 @@ class InventoryDashboard(ctk.CTkToplevel):
             )
 
             button.pack(padx=15, pady=5)
+
             self.buttons[section] = button
 
         # Sidebar footer
@@ -137,7 +143,8 @@ class InventoryDashboard(ctk.CTkToplevel):
         )
 
         self.content.grid(
-            row=1, column=1,
+            row=1,
+            column=1,
             sticky="nsew",
             padx=(10, 15),
             pady=(0, 15)
@@ -146,20 +153,64 @@ class InventoryDashboard(ctk.CTkToplevel):
         self.content.columnconfigure(0, weight=1)
         self.content.rowconfigure(0, weight=1)
 
-        # Preview components
-        self.records_page = InventoryRecords(
+        # Manage Records tabs
+        self.manage_records = ctk.CTkTabview(
             self.content,
+            fg_color=theme.THEME_CARD_BG,
+            segmented_button_selected_color=theme.THEME_PRIMARY,
+            segmented_button_selected_hover_color=theme.THEME_PRIMARY_HOVER
+        )
+
+        self.manage_records.add("Drug Classifications")
+        self.manage_records.add("Lawful Inventory")
+
+        # Drug classification records
+        self.reference_page = DrugReference(
+            self.manage_records.tab("Drug Classifications"),
             self.db
         )
 
-        self.pages = {
-            "Manage Records": self.records_page,
+        self.reference_page.pack(
+            fill="both",
+            expand=True
+        )
 
-            "Record Form": InventoryForm(
-                self.content,
-                self.db,
-                on_change=self.records_page.refresh_records
-            ),
+        # Lawful inventory records
+        self.records_page = InventoryRecords(
+            self.manage_records.tab("Lawful Inventory"),
+            self.db
+        )
+
+        self.records_page.pack(
+            fill="both",
+            expand=True
+        )
+
+        self.manage_records.set("Drug Classifications")
+
+        # Record Form container
+        self.form_page = ctk.CTkScrollableFrame(
+            self.content,
+            fg_color=theme.THEME_CARD_BG
+        )
+
+        # Single drug lookup form
+        self.lookup_form = InventoryForm(
+            self.form_page,
+            self.db
+        )
+
+        self.lookup_form.pack(
+            fill="x",
+            padx=10,
+            pady=10
+        )
+
+        # Application pages
+        self.pages = {
+            "Manage Records": self.manage_records,
+
+            "Record Form": self.form_page,
 
             "Generate Reports": InventoryReports(
                 self.content,
@@ -170,9 +221,11 @@ class InventoryDashboard(ctk.CTkToplevel):
         for page in self.pages.values():
 
             page.grid(
-                row=0, column=0,
+                row=0,
+                column=0,
                 sticky="nsew",
-                padx=10, pady=10
+                padx=10,
+                pady=10
             )
 
             page.grid_remove()
@@ -185,7 +238,9 @@ class InventoryDashboard(ctk.CTkToplevel):
             page.grid_remove()
 
         for button in self.buttons.values():
-            button.configure(fg_color="#4f4f4f")
+            button.configure(
+                fg_color="#4f4f4f"
+            )
 
         self.pages[name].grid()
 
