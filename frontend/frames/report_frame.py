@@ -8,7 +8,7 @@ class ReportFrame(ctk.CTkFrame):
     def __init__(
         self,
         master,
-        report_title="Report Preview",
+        report_title="Summary Report",
         **kwargs
     ):
         super().__init__(master, **kwargs)
