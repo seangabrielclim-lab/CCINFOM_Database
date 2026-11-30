@@ -1,151 +1,253 @@
+from query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 import mysql.connector
-from datetime import date as dt
 
-# -- Adding Records -- #
-def add_record(db):
+def add_transaction(db, transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code):
     cursor = db.cursor()
 
-    transaction_code:int
-    product_code:int = 0;
-    shipping_code:int = 0;
-    customer_code:int = 0;
-    quantity_sold:int = int(input("quantity sold:"))
-    date_sold = dt.fromisoformat(input("Enter a date (YYYY-MM-DD): "))
-    order_status:str
-    destination = input("country: ")
+    query = """
+        INSERT INTO sales_record(transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code)
+        VALUES(%s, %s, %s, %s, %s, %s)
+    """
+    values = [transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code]
 
-    
-    sql = ("INSERT INTO sales_record (quantity_sold, "
-            "destination_country, date_sold) VALUES (%s, %s, %s)")
-    
-    val = (quantity_sold, destination, date_sold);
-    cursor.execute(sql, val)
-    
-    db.commit();
-  
-# -- Updating Records -- #
-def update_status(db):
-    cursor = db.cursor()
-    
-    allowed_statuses = ("pending", "complete")
+    try:
+        cursor.execute(query, values)
+        db.commit()
+        return True
+    except  mysql.connector.Error as e:
+        db.rollback()
+        print(e)
+        return False
+    finally:
+        cursor.close()
 
-    while (True):
-        status = input("Enter Status: ")
-        if status not in allowed_statuses:
-            print(f"Invalid status. Choose from: {allowed_statuses}")
-        else:
-            break;
-        
-    code = input("Enter transaction code: ")
 
-    sql = ("UPDATE sales_record SET order_status = %s WHERE transaction_code = %s")
-    adr = (status, code)
-    
-    cursor.execute(sql, adr)
-    
-    db.commit()
-    
-def update_country(db):
+def update_transaction(db, transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code):
+    success = False
     cursor = db.cursor()
-    
-    country = input("Enter new country: ")
-    code = input("Enter transaction code: ")
-    
-    sql = ("UPDATE sales_record SET destination_country = %s WHERE transaction_code = %s")
-    adr = (country, code)
-    
-    cursor.execute(sql, adr)
-    
-    db.commit()
-    
-def update_date(db):
-    cursor = db.cursor()
-    
-    date = input("Enter a date (YYYY-MM-DD): ")
-    parsed_date = dt.fromisoformat(date)
-    code = input("Enter transaction code: ")
-    
-    sql = ("UPDATE sales_record SET date_sold = %s WHERE transaction_code = %s")
-    adr = (parsed_date, code)
-        
-    cursor.execute(sql, adr)
-        
-    db.commit()
-    
 
-# -- Deleting Records -- #
-def delete_record(db):
+    query = """
+        UPDATE sales_record
+        SET product_code = %s, customer_code = %s, quantity_sold = %s, date_sold = %s, shipping_code = %s
+        WHERE transaction_code = %s
+    """
+
+    values = [product_code, customer_code, quantity_sold, date_sold, shipping_code, transaction_code]
+
+    try:
+        cursor.execute(query, values)
+        db.commit()
+
+        if cursor.rowcount > 0:
+            success = True
+        return success
+    except mysql.connector.Error as e:
+        db.rollback()
+        return success
+
+    finally:
+        cursor.close()
+
+
+def delete_transaction(db, transaction_code):
+    success = False
     cursor = db.cursor()
-    
-    code = input("Enter transaction code: ")
-    
-    sql = "DELETE FROM sales_record WHERE transaction_code = %s"
-    increment_reset = "ALTER TABLE sales_record AUTO_INCREMENT = 1"
-    adr = (code,)
-    
-    cursor.execute(sql, adr)
-    cursor.execute(increment_reset)
-    
-    db.commit();
-  
-# -- View/Filter Records -- #  
-def view_record(db):
-    cursor = db.cursor();
-    
-    shipping_code = input("Enter shipping code: ")
-    transaction_code = input("Enter transaction code: ")
-    
-    sql = ("SELECT * FROM sales_record WHERE shipping_code = %s OR transaction_code = %s")
-    adr = (shipping_code, transaction_code)
-    
-    cursor.execute(sql, adr)
-    rows = cursor.fetchall()
-    for row in rows:
-        print(row)
-        
-def view_record_by_country(db):
-    cursor = db.cursor();
-        
-    country = input("Enter country: ")
-        
-    sql = ("SELECT * FROM sales_record WHERE destination_country = %s")
-    adr = (country, )
-        
-    cursor.execute(sql, adr)
-    rows = cursor.fetchall()
-    for row in rows:
-        print(row)
-        
-def view_record_by_date(db):
-    cursor = db.cursor();
-    
-    date = input("Enter a date (YYYY-MM-DD): ")
-    parsed_date = dt.fromisoformat(date)
-    
-    sql = ("SELECT * FROM sales_record WHERE date_sold = %s")
-    adr = (parsed_date, )
-    
-    cursor.execute(sql, adr)
-    rows = cursor.fetchall()
-    for row in rows:
-        print(row)
-    
-def view_record_by_status(db):
-    cursor = db.cursor();
-    
-    allowed_statuses = ("pending", "complete")
-    
-    while (True):
-        status = input("Enter Status: ")
-        if status not in allowed_statuses:
-            print(f"Invalid status. Choose from: {allowed_statuses}")
-        else:
-            break;
-        
-    sql = ("SELECT * FROM sales_record WHERE order_status = %s")
-    adr = (status, )
-        
-    cursor.execute(sql, adr)
-    rows = cursor.fetchall()
-    for row in rows:
-        print(row)
+
+    query = """
+             DELETE FROM sales_record
+             WHERE transaction_code = %s
+         """
+    value = [transaction_code]
+    try:
+        cursor.execute(query, value)
+        db.commit()
+        if cursor.rowcount > 0:
+            success = True
+        return success
+    except mysql.connector.Error as e:
+        db.rollback()
+        print(e)
+        return success
+    finally:
+        cursor.close()
+
+
+def get_transaction(db, transaction_code):
+    cursor = db.cursor()
+    query = """
+        SELECT * 
+        FROM sales_record
+        WHERE transaction_code = %s
+    """
+    values = [transaction_code]
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchone()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        db.rollback()
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+
+def get_all_transactions(db):
+    cursor = db.cursor()
+    query = """
+        SELECT * 
+        FROM sales_record
+    """
+    values = []
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchall()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        db.rollback()
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+
+def filter_by_destination(db, destination_country):
+    cursor = db.cursor()
+    query = """
+        SELECT s.transaction_code, s.product_code, tr.order_status, s.shipping_code
+        FROM sales_record s
+        JOIN transportation_record tr 
+        ON s.shipping_code = tr.shipping_code
+        WHERE tr.destination_country = %s
+    """
+    values = [destination_country]
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchall()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        db.rollback()
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+
+def filter_by_date(db, date_sold):
+    cursor = db.cursor()
+    query = """
+        SELECT s.transaction_code, s.product_code, tr.order_status, s.shipping_code
+        FROM sales_record s
+        JOIN transportation_record tr 
+        ON s.shipping_code = tr.shipping_code
+        WHERE s.date_sold = %s
+    """
+    values = [date_sold]
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchall()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        db.rollback()
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+
+def filter_by_status(db):
+    cursor = db.cursor()
+    query = """
+        SELECT s.transaction_code, s.product_code, tr.order_status, s.shipping_code
+        FROM sales_record s
+        JOIN transportation_record tr 
+        ON s.shipping_code = tr.shipping_code
+        WHERE tr.order_status = 'completed' OR tr.order_status = 'preparing'
+    """
+    values = []
+
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchall()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        db.rollback()
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+
+def filter_by_quantity(db, quantity_sold):
+    cursor = db.cursor()
+    query = """
+        SELECT s.transaction_code, s.product_code, tr.order_status, s.shipping_code
+        FROM sales_record s
+        JOIN transportation_record tr 
+        ON s.shipping_code = tr.shipping_code
+        WHERE s.quantity_sold = %s
+    """
+    values = [quantity_sold]
+
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchall()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        db.rollback()
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+
+def filter_by_pending(db):
+    cursor = db.cursor()
+    query = """
+        SELECT s.transaction_code, s.product_code, s.shipping_code
+        FROM sales_record s
+        JOIN transportation_record tr
+        ON s.shipping_code = tr.shipping_code
+        WHERE tr.order_status = 'packaged'
+    """
+    values = []
+
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchall()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        db.rollback()
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
+
+
+def filter_by_customer(db, customer_code):
+    cursor = db.cursor()
+    query = """
+        SELECT *
+        FROM sales_record 
+        WHERE customer_code = %s
+    """
+    values = [customer_code]
+
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchall()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        db.rollback()
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()

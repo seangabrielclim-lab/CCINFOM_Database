@@ -66,6 +66,25 @@ def update_transpo(db, shipping_code, actual_delivery_date, transported_quantity
     finally:
         cursor.close()
 
+def del_transpo(db, shipping_code):
+    cursor = db.cursor()
+    query = """
+        DELETE FROM transportation_record
+        WHERE shipping_code = %s
+    """
+    values = [shipping_code]
+
+    try:
+        cursor.execute(query, values)
+        db.commit()
+        return cursor.rowcount > 0
+    except mysql.connector.Error as e:
+        db.rollback()
+        print(f"ERROR deleting transportation record: {e}")
+        return False
+    finally:
+        cursor.close()
+
 def get_transportation(db, shipping_code):
     cursor = db.cursor()
 

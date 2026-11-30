@@ -2,12 +2,13 @@ import customtkinter as ctk
 import tkinter as tk
 from tkcalendar import DateEntry
 from frontend import THEMES as theme
+from backend.customers import add_customer, del_customer, update_customer
 
 class RecordForm(ctk.CTkFrame):
-    def __init__(self, master, form_title="Sample Record Form", **kwargs):
+    def __init__(self, master, db = None, form_title="Sample Record Form", **kwargs):
         super().__init__(master, **kwargs)
-        
-        self.entries={}
+        self.db = db
+        self.entries = {}
 
         self.columnconfigure(0, weight=0)
         self.columnconfigure(1, weight=1)
@@ -22,45 +23,50 @@ class RecordForm(ctk.CTkFrame):
             row=0, column=0, columnspan=2,
             sticky="w", padx=20, pady=20
         )
-        
-        ctk.CTkLabel(self, text="Customer Name").grid(row=1, column=0,sticky="w", padx=20, pady=10)
-        self.customer_name=ctk.CTkEntry(self, height=35)
-        self.customer_name.grid(row=1, column=1,sticky="ew", padx=20, pady=10)
-        
-        ctk.CTkLabel(self, text="Contact Information").grid(row=2, column=0,sticky="w", padx=20, pady=10)
-        self.customer_contact=ctk.CTkEntry(self, height=35)
-        self.customer_contact.grid(row=2, column=1,sticky="ew", padx=20, pady=10)
-        
-        ctk.CTkLabel(self, text="Address").grid(row=3, column=0,sticky="w", padx=20, pady=10)
-        self.customer_address=ctk.CTkEntry(self, height=35)
-        self.customer_address.grid(row=3, column=1,sticky="ew", padx=20, pady=10)
-        
-        ctk.CTkLabel(self, text="Customer Type").grid(row=4, column=0,sticky="w", padx=20, pady=10)
-        self.customer_type = ctk.CTkOptionMenu(
-                    self, values=["legal", "illegal"], variable=ctk.StringVar().set("legal"),
-                    fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
-                )
-        self.customer_type.grid(row=4, column=1,sticky="ew", padx=20, pady=10)
-        
-        ctk.CTkLabel(self, text="Registration Date").grid(row=5, column=0,sticky="w", padx=20, pady=10)
-        self.date_entry = DateEntry(self, date_pattern="yyyy-mm-dd")
-        self.date_entry.grid(row=5, column=1, sticky="w", padx=4, pady=4)
-        self.date_entry.bind("<Unmap>", lambda _e: self.date_entry.drop_down() if self.date_entry._top_cal.winfo_ismapped() else None)
-        
-        self.entries.update(
-            {"name":self.customer_name, 
-             "contact":self.customer_contact, 
-             "address":self.customer_address, 
-            }
-        )
 
-        self.button_frame = ctk.CTkFrame(
-            self, fg_color="transparent"
+        ctk.CTkLabel(self, text="Customer ID").grid(row=1, column=0, sticky="w", padx=20, pady=10)
+        self.customer_id = ctk.CTkEntry(self, height=35)
+        self.customer_id.grid(row=1, column=1, sticky="ew", padx=20, pady=10)
+
+        ctk.CTkLabel(self, text="Customer Name").grid(row=2, column=0, sticky="w", padx=20, pady=10)
+        self.customer_name = ctk.CTkEntry(self, height=35)
+        self.customer_name.grid(row=2, column=1, sticky="ew", padx=20, pady=10)
+
+        ctk.CTkLabel(self, text="Contact Information").grid(row=3, column=0, sticky="w", padx=20, pady=10)
+        self.customer_contact = ctk.CTkEntry(self, height=35)
+        self.customer_contact.grid(row=3, column=1, sticky="ew", padx=20, pady=10)
+
+        ctk.CTkLabel(self, text="Address").grid(row=4, column=0, sticky="w", padx=20, pady=10)
+        self.customer_address = ctk.CTkEntry(self, height=35)
+        self.customer_address.grid(row=4, column=1, sticky="ew", padx=20, pady=10)
+
+        ctk.CTkLabel(self, text="Customer Type").grid(row=5, column=0, sticky="w", padx=20, pady=10)
+        self.customer_type_var = ctk.StringVar(value="legal")
+        self.customer_type = ctk.CTkOptionMenu(
+            self,
+            values=["legal", "illegal"],
+            variable=self.customer_type_var,
+            fg_color=theme.THEME_ACCENT,
+            text_color=theme.THEME_ACCENT_FG,
+            height=28
         )
-        self.button_frame.grid(
-            row=6, column=0, columnspan=2,
-            pady=20
-        )
+        self.customer_type.grid(row=5, column=1, sticky="ew", padx=20, pady=10)
+
+        ctk.CTkLabel(self, text="Registration Date").grid(row=6, column=0, sticky="w", padx=20, pady=10)
+        self.date_entry = DateEntry(self, date_pattern="yyyy-mm-dd")
+        self.date_entry.grid(row=6, column=1, sticky="w", padx=4, pady=4)
+        self.date_entry.bind("<Unmap>", lambda
+            _e: self.date_entry.drop_down() if self.date_entry._top_cal.winfo_ismapped() else None)
+
+        self.entries.update({
+            "id": self.customer_id,
+            "name": self.customer_name,
+            "contact": self.customer_contact,
+            "address": self.customer_address,
+        })
+
+        self.button_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.button_frame.grid(row=7, column=0, columnspan=2, pady=20)
 
         self.preview_button = ctk.CTkButton(
             self.button_frame,
@@ -78,42 +84,53 @@ class RecordForm(ctk.CTkFrame):
         self.clear_button.pack(side="left", padx=5)
 
         self.status = ctk.CTkLabel(self, text="")
-        self.status.grid(
-            row=7, column=0, columnspan=2,
-            pady=10
-        )
+        self.status.grid(row=8, column=0, columnspan=2, pady=10)
 
-    #NOTE: add sql functions to add records here
     def add_record(self):
-        if any(
-            not entry.get().strip()
-            for entry in self.entries.values()
-        ):
+        if any(not entry.get().strip() for entry in self.entries.values()):
             self.status.configure(
                 text="Please complete all fields.",
                 text_color="#e77474"
             )
             return
 
-        self.status.configure(
-            text="Preview successful. No data saved.",
-            text_color="#66a369"
-        )
+        if self.db is None:
+            self.status.configure(
+                text="Database connection is not configured.",
+                text_color="#e77474"
+            )
+            return
+        customer_id = self.customer_id.get().strip()
+        customer_name = self.customer_name.get().strip()
+        contact_info = self.customer_contact.get().strip()
+        address = self.customer_address.get().strip()
+
+        if add_customer(self.db, customer_id, customer_name, contact_info, address):
+            self.status.configure(
+                text=f"Customer '{customer_id}' added successfully.",
+                text_color="#66a369"
+            )
+        else:
+            self.status.configure(
+                text="Failed to add customer record.",
+                text_color="#e77474"
+            )
 
     def clear(self):
         for entry in self.entries.values():
             entry.delete(0, "end")
-
+        self.customer_type_var.set("legal")
         self.status.configure(text="")
-        
+
     def set_fields(self, fields):
         self.fields = fields.copy()
      
 # Delete record
 class DeleteRecord(ctk.CTkFrame):
-    def __init__(self, master, **kwargs):
+    def __init__(self, master, db=None, **kwargs):
         super().__init__(master, **kwargs)
-               
+        self.db = db
+
         self.columnconfigure(0, weight=0)
         self.columnconfigure(1, weight=1)
 
@@ -121,32 +138,56 @@ class DeleteRecord(ctk.CTkFrame):
             self,
             text="Delete Record",
             font=("Helvetica", 22, "bold")
-        ).grid(row=0, column=0, columnspan=2,sticky="w", padx=20, pady=20)
+        ).grid(row=0, column=0, columnspan=2, sticky="w", padx=20, pady=20)
 
         ctk.CTkLabel(
             self,
             text="Enter record ID"
-        ).grid(row=1, column=0, columnspan=2,sticky="w", padx=20, pady=20)
-        
-        self.id=ctk.CTkEntry(self, height=35)
-        self.id.grid(row=1, column=1,sticky="ew", padx=20, pady=10)
+        ).grid(row=1, column=0, columnspan=2, sticky="w", padx=20, pady=20)
+
+        self.id = ctk.CTkEntry(self, height=35)
+        self.id.grid(row=1, column=1, sticky="ew", padx=20, pady=10)
 
         ctk.CTkButton(
             self,
             text="Delete",
             fg_color="#c0392b",
-            width = 100,
+            width=100,
             command=self.on_confirmation
         ).grid(row=2, column=1, padx=20, pady=10)
-        
+
+        self.status = ctk.CTkLabel(self, text="")
+        self.status.grid(row=3, column=0, columnspan=2, pady=10)
+
     def on_confirmation(self):
-        id = self.id.get().strip()
-        confirmation(self, id, on_confirm=self.delete_record)
-        
-        
-    #NOTE: place delete sql function here
-    def delete_record(self, id):
-        pass
+        record_id = self.id.get().strip()
+        if not record_id:
+            self.status.configure(
+                text="Please enter a Customer ID.",
+                text_color="#e77474"
+            )
+            return
+        confirmation(self, record_id, on_confirm=self.delete_record)
+
+    def delete_record(self, record_id):
+        if self.db is None:
+            self.status.configure(
+                text="Database connection is not configured.",
+                text_color="#e77474"
+            )
+            return
+
+        if del_customer(self.db, record_id):
+            self.id.delete(0, "end")
+            self.status.configure(
+                text=f"Customer '{record_id}' deleted successfully.",
+                text_color="#66a369"
+            )
+        else:
+            self.status.configure(
+                text=f"Failed to delete customer '{record_id}' (check if ID exists).",
+                text_color="#e77474"
+            )
 
 class confirmation:
     def __init__(self, master, id="", on_confirm=None):
@@ -198,10 +239,10 @@ class confirmation:
         self.root.destroy()
         
 class UpdateForm(ctk.CTkFrame):
-    def __init__(self, master, **kwargs):
+    def __init__(self, master, db=None, **kwargs):
         super().__init__(master, **kwargs)
-        
-        self.entries={}
+        self.db = db
+        self.entries = {}
 
         self.columnconfigure(0, weight=0)
         self.columnconfigure(1, weight=1)
@@ -216,45 +257,44 @@ class UpdateForm(ctk.CTkFrame):
             row=0, column=0, columnspan=2,
             sticky="w", padx=20, pady=20
         )
-        
-        ctk.CTkLabel(self, text="Customer ID").grid(row=1, column=0,sticky="w", padx=20, pady=10)
-        self.customer_id=ctk.CTkEntry(self, height=35)
-        self.customer_id.grid(row=1, column=1,sticky="ew", padx=20, pady=10)
-        
-        ctk.CTkLabel(self, text="Customer Name").grid(row=2, column=0,sticky="w", padx=20, pady=10)
-        self.customer_name=ctk.CTkEntry(self, height=35)
-        self.customer_name.grid(row=2, column=1,sticky="ew", padx=20, pady=10)
-        
-        ctk.CTkLabel(self, text="Contact Information").grid(row=3, column=0,sticky="w", padx=20, pady=10)
-        self.customer_contact=ctk.CTkEntry(self, height=35)
-        self.customer_contact.grid(row=3, column=1,sticky="ew", padx=20, pady=10)
-        
-        ctk.CTkLabel(self, text="Address").grid(row=4, column=0,sticky="w", padx=20, pady=10)
-        self.customer_address=ctk.CTkEntry(self, height=35)
-        self.customer_address.grid(row=4, column=1,sticky="ew", padx=20, pady=10)
-        
-        ctk.CTkLabel(self, text="Customer Type").grid(row=5, column=0,sticky="w", padx=20, pady=10)
-        self.customer_type = ctk.CTkOptionMenu(
-                    self, values=["legal", "illegal"], variable=ctk.StringVar().set("legal"),
-                    fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
-                )
-        self.customer_type.grid(row=5, column=1,sticky="ew", padx=20, pady=10)
-        
-        self.entries.update(
-            {"name":self.customer_name, 
-             "contact":self.customer_contact, 
-             "address":self.customer_address, 
-             "id":self.customer_id
-            }
-        )
 
-        self.button_frame = ctk.CTkFrame(
-            self, fg_color="transparent"
+        ctk.CTkLabel(self, text="Customer ID").grid(row=1, column=0, sticky="w", padx=20, pady=10)
+        self.customer_id = ctk.CTkEntry(self, height=35)
+        self.customer_id.grid(row=1, column=1, sticky="ew", padx=20, pady=10)
+
+        ctk.CTkLabel(self, text="Customer Name").grid(row=2, column=0, sticky="w", padx=20, pady=10)
+        self.customer_name = ctk.CTkEntry(self, height=35)
+        self.customer_name.grid(row=2, column=1, sticky="ew", padx=20, pady=10)
+
+        ctk.CTkLabel(self, text="Contact Information").grid(row=3, column=0, sticky="w", padx=20, pady=10)
+        self.customer_contact = ctk.CTkEntry(self, height=35)
+        self.customer_contact.grid(row=3, column=1, sticky="ew", padx=20, pady=10)
+
+        ctk.CTkLabel(self, text="Address").grid(row=4, column=0, sticky="w", padx=20, pady=10)
+        self.customer_address = ctk.CTkEntry(self, height=35)
+        self.customer_address.grid(row=4, column=1, sticky="ew", padx=20, pady=10)
+
+        ctk.CTkLabel(self, text="Customer Type").grid(row=5, column=0, sticky="w", padx=20, pady=10)
+        self.customer_type_var = ctk.StringVar(value="legal")
+        self.customer_type = ctk.CTkOptionMenu(
+            self,
+            values=["legal", "illegal"],
+            variable=self.customer_type_var,
+            fg_color=theme.THEME_ACCENT,
+            text_color=theme.THEME_ACCENT_FG,
+            height=28
         )
-        self.button_frame.grid(
-            row=6, column=0, columnspan=2,
-            pady=20
-        )
+        self.customer_type.grid(row=5, column=1, sticky="ew", padx=20, pady=10)
+
+        self.entries.update({
+            "id": self.customer_id,
+            "name": self.customer_name,
+            "contact": self.customer_contact,
+            "address": self.customer_address,
+        })
+
+        self.button_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.button_frame.grid(row=6, column=0, columnspan=2, pady=20)
 
         self.preview_button = ctk.CTkButton(
             self.button_frame,
@@ -272,30 +312,41 @@ class UpdateForm(ctk.CTkFrame):
         self.clear_button.pack(side="left", padx=5)
 
         self.status = ctk.CTkLabel(self, text="")
-        self.status.grid(
-            row=7, column=0, columnspan=2,
-            pady=10
-        )
+        self.status.grid(row=7, column=0, columnspan=2, pady=10)
 
-    #NOTE: add sql functions to add records here
     def update_record(self):
-        if any(
-            not entry.get().strip()
-            for entry in self.entries.values()
-        ):
+        if any(not entry.get().strip() for entry in self.entries.values()):
             self.status.configure(
                 text="Please complete all fields.",
                 text_color="#e77474"
             )
             return
 
-        self.status.configure(
-            text="Preview successful. No data saved.",
-            text_color="#66a369"
-        )
+        if self.db is None:
+            self.status.configure(
+                text="Database connection is not configured.",
+                text_color="#e77474"
+            )
+            return
+
+        customer_id = self.customer_id.get().strip()
+        customer_name = self.customer_name.get().strip()
+        contact_info = self.customer_contact.get().strip()
+        address = self.customer_address.get().strip()
+
+        if update_customer(self.db, customer_id, customer_name, contact_info, address):
+            self.status.configure(
+                text=f"Customer '{customer_id}' updated successfully.",
+                text_color="#66a369"
+            )
+        else:
+            self.status.configure(
+                text=f"Failed to update customer '{customer_id}' (check if ID exists).",
+                text_color="#e77474"
+            )
 
     def clear(self):
         for entry in self.entries.values():
             entry.delete(0, "end")
-
+        self.customer_type_var.set("legal")
         self.status.configure(text="")
