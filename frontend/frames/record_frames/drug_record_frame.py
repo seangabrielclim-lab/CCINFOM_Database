@@ -3,7 +3,7 @@ import tkinter as tk
 from frontend import THEMES as themes
 from tkcalendar import DateEntry
 from frontend.frames.record_table import RecordTable
-from frontend.frames.record_forms.drug_record_form import RecordForm, DeleteRecord
+from frontend.frames.record_forms.drug_record_form import RecordForm, DeleteRecord, UpdateForm
 
 THEME_BG = themes.THEME_BG
 THEME_FG = themes.THEME_FG
@@ -93,7 +93,7 @@ class filter_tab(ctk.CTkFrame):
         self.on_change(self.options_var.get())
         
         # table
-        self.table = RecordTable(self)
+        self.table = RecordTable(self, "Drug Record")
         self.table.grid(row=2, column=0, sticky="nsew", padx=4, pady=4)
         
         self.columnconfigure(0, minsize=358, weight=1)
@@ -355,7 +355,7 @@ class add_tab(ctk.CTkFrame):
         super().__init__(master, **kwargs)
                 
         self.add_form = RecordForm(self,
-            form_title="Add Drug Record",
+            form_title="Add Drug",
         )
         self.add_form.pack(
             fill="both", expand=True,
@@ -377,11 +377,7 @@ class update_tab(ctk.CTkFrame):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
     
-        self.update_form = RecordForm(
-            self,
-            form_title="Update Record Preview"
-            )
-        self.update_form.pack(
+        UpdateForm(self).pack(
             fill="both", expand=True,
             padx=10, pady=10
         )

@@ -3,7 +3,7 @@ import tkinter as tk
 from frontend import THEMES as themes
 from tkcalendar import DateEntry
 from frontend.frames.record_table import RecordTable
-from frontend.frames.record_forms.record_form import RecordForm, DeleteRecord
+from frontend.frames.record_forms.logistics_record_form import RecordForm, DeleteRecord, UpdateForm
 
 THEME_BG = themes.THEME_BG
 THEME_FG = themes.THEME_FG
@@ -387,7 +387,7 @@ class add_tab(ctk.CTkFrame):
         super().__init__(master, **kwargs)
         
         self.add_form = RecordForm(self,
-            form_title="Add Record Preview"
+            form_title="Add Record"
         )
         self.add_form.pack(
             fill="both", expand=True,
@@ -409,11 +409,7 @@ class update_tab(ctk.CTkFrame):
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
     
-        self.update_form = RecordForm(
-            self,
-            form_title="Update Record Preview"
-            )
-        self.update_form.pack(
+        UpdateForm(self).pack(
             fill="both", expand=True,
             padx=10, pady=10
         )
