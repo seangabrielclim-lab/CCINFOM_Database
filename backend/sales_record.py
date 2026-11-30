@@ -91,6 +91,26 @@ def get_transaction(db, transaction_code):
         return [], STATUS_ERROR
     finally:
         cursor.close()
+        
+def get_shipping(db, shipping_code):
+    cursor = db.cursor()
+    query = """
+        SELECT * 
+        FROM sales_record
+        WHERE shipping_code = %s
+    """
+    values = [shipping_code]
+    try:
+        cursor.execute(query, values)
+        resupply = cursor.fetchone()
+        if resupply:
+            return resupply, STATUS_NOT_EMPTY
+        return resupply, STATUS_EMPTY
+    except mysql.connector.Error as e:
+        db.rollback()
+        return [], STATUS_ERROR
+    finally:
+        cursor.close()
 
 
 def get_all_transactions(db):
@@ -210,7 +230,7 @@ def filter_by_quantity(db, quantity_sold):
 def filter_by_pending(db):
     cursor = db.cursor()
     query = """
-        SELECT s.transaction_code, s.product_code, s.shipping_code
+        SELECT s.transaction_code, s.product_code, tr.order_status, s.shipping_code
         FROM sales_record s
         JOIN transportation_record tr
         ON s.shipping_code = tr.shipping_code

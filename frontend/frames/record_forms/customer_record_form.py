@@ -51,10 +51,20 @@ class RecordForm(ctk.CTkFrame):
             height=28
         )
         self.customer_type.grid(row=5, column=1, sticky="ew", padx=20, pady=10)
+        
+        ctk.CTkLabel(self, text="Age").grid(row=6, column=0, sticky="w", padx=20, pady=10)
+        self.quantity_entry = tk.Spinbox(
+            self,
+            width=50,
+            from_=0, to=999999,
+            bg=theme.THEME_ACCENT_FG,
+            font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
+        )
+        self.quantity_entry.grid(row=6, column=1, padx=4, pady=4)
 
-        ctk.CTkLabel(self, text="Registration Date").grid(row=6, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Registration Date").grid(row=7, column=0, sticky="w", padx=20, pady=10)
         self.date_entry = DateEntry(self, date_pattern="yyyy-mm-dd")
-        self.date_entry.grid(row=6, column=1, sticky="w", padx=4, pady=4)
+        self.date_entry.grid(row=7, column=1, sticky="w", padx=4, pady=4)
         self.date_entry.bind("<Unmap>", lambda
             _e: self.date_entry.drop_down() if self.date_entry._top_cal.winfo_ismapped() else None)
 
@@ -66,7 +76,7 @@ class RecordForm(ctk.CTkFrame):
         })
 
         self.button_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.button_frame.grid(row=7, column=0, columnspan=2, pady=20)
+        self.button_frame.grid(row=8, column=0, columnspan=2, pady=20)
 
         self.preview_button = ctk.CTkButton(
             self.button_frame,
@@ -84,7 +94,7 @@ class RecordForm(ctk.CTkFrame):
         self.clear_button.pack(side="left", padx=5)
 
         self.status = ctk.CTkLabel(self, text="")
-        self.status.grid(row=8, column=0, columnspan=2, pady=10)
+        self.status.grid(row=9, column=0, columnspan=2, pady=10)
 
     def add_record(self):
         if any(not entry.get().strip() for entry in self.entries.values()):

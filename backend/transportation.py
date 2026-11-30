@@ -127,6 +127,7 @@ def get_all_transportations(db):
         return [], STATUS_ERROR
     finally:
         cursor.close()
+        
 
 def filtered_by_method(db, transportation_method):
     cursor = db.cursor()
@@ -195,7 +196,7 @@ def filtered_by_destination(db, destination_country):
 def filtered_by_delayed(db):
     cursor = db.cursor()
     query = """
-        SELECT shipping_code, delivery_company_name, destination_country, delivery_status
+        SELECT shipping_code, delivery_company_name, origin_country, destination_country, delivery_status
         FROM transportation_record
         WHERE delivery_status <> 'completed' AND CURDATE() > expected_delivery_date
     """
@@ -215,7 +216,7 @@ def filtered_by_delayed(db):
 def filtered_by_in_transit(db):
     cursor = db.cursor()
     query = """
-        SELECT shipping_code, origin_country, destination_country, delivery_status
+        SELECT shipping_code, delivery_company_name, origin_country, destination_country, delivery_status
         FROM transportation_record
         WHERE delivery_status = 'en route'
     """
@@ -236,7 +237,7 @@ def filtered_by_in_transit(db):
 def filtered_by_completed(db):
     cursor = db.cursor()
     query = """
-        SELECT shipping_code, delivery_company_name, destination_country, delivery_status
+        SELECT shipping_code, delivery_company_name, origin_country, destination_country, delivery_status
         FROM transportation_record
         WHERE delivery_status = 'completed'
     """

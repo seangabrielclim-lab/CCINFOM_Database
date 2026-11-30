@@ -76,6 +76,11 @@ class filter_tab(ctk.CTkFrame):
             font=ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"),
             width=90, height=26
         ).grid(row=0, column=0, sticky="", padx=4, pady=4)
+        
+        
+        # table
+        self.table = RecordTable(self, "Sales Record")
+        self.table.grid(row=2, column=0, sticky="nsew", padx=4, pady=4)
 
         # creates subframes. Will be shown depending on choice
         self.filter_frames = {
@@ -93,10 +98,6 @@ class filter_tab(ctk.CTkFrame):
             frame.grid_remove()
         self.on_change(self.options_var.get())
 
-        # table
-        self.table = RecordTable(self, "Drug Record")
-        self.table.grid(row=2, column=0, sticky="nsew", padx=4, pady=4)
-
         self.columnconfigure(0, minsize=358, weight=1)
         self.rowconfigure(0, minsize=68, weight=0)
         self.rowconfigure(1, weight=0)
@@ -113,9 +114,29 @@ class filter_tab(ctk.CTkFrame):
         for frame in self.filter_frames.values():
             frame.grid_remove()
         self.filter_frames[selected_frame].grid()
+        
+        self.table.clear_table()
+        
+        if selected_frame == "Product Code" or selected_frame == "View All":
+            self.table.update_columns(
+                ["Product ID", 
+                "Product name",
+                "Category",
+                "Price",
+                "Quantity in Stock",
+                "Minimum Stock Level",
+                "Availability Status"
+                ]
+            )
+        else:
+            self.table.update_columns(
+                ["Product ID", 
+                "Product name",
+                "Availability Status"
+                ]
+            )
 
-        # creates a frame to display all values
-
+    # creates a frame to display all values
     def viewAll_frame(self):
         frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")
 
@@ -146,8 +167,8 @@ class filter_tab(ctk.CTkFrame):
         if self.db is None:
             return
         records, status = get_all_drugs(self.db)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
+            
 
     # creates a category frame
     def category_frame(self):
@@ -192,8 +213,7 @@ class filter_tab(ctk.CTkFrame):
             return
         category = self.category_option_var.get().strip()
         records, status = filtered_by_product_category(self.db, category)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates the country fields frame
     def country_frame(self):
@@ -236,8 +256,7 @@ class filter_tab(ctk.CTkFrame):
         if not country:
             return
         records, status = filtered_by_country(self.db, country)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates the stock fields frame
     def stock_frame(self):
@@ -288,8 +307,7 @@ class filter_tab(ctk.CTkFrame):
         else:
             records, status = filtered_by_out_of_stock(self.db)
 
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates the period fields frame
     def period_frame(self):
@@ -347,8 +365,7 @@ class filter_tab(ctk.CTkFrame):
         start_date = self.start_date_entry.get_date().strftime("%Y-%m-%d")
         end_date = self.end_date_entry.get_date().strftime("%Y-%m-%d")
         records, status = filtered_by_period(self.db, start_date, end_date)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates the product fields frame
     def product_frame(self):
@@ -398,8 +415,7 @@ class filter_tab(ctk.CTkFrame):
         record, status = get_drug(self.db, code)
         # Wrap single record in a list if found so the table can render it
         records = [record] if record else []
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
 # add record tab
 class add_tab(ctk.CTkFrame):

@@ -1,17 +1,23 @@
 import customtkinter as ctk
 from tkinter import ttk
+import tkinter.font as tkfont 
 from frontend import THEMES as theme
 
 
 class RecordTable(ctk.CTkFrame):
 
-    def __init__(self, master, record_name="Record Table", **kwargs):
+    def __init__(self, master, record_name="Record Table", record_columns=[], **kwargs):
         super().__init__(master, **kwargs)
 
         self.configure(
             fg_color=theme.THEME_CARD_BG,
             corner_radius=theme.THEME_CORNER_RADIUS
         )
+        
+        if not record_columns:
+            self.record_columns = ["id", "name", "description"]
+        else:
+            self.record_columns = record_columns.copy()
 
         # Table heading
         ctk.CTkLabel(
@@ -71,31 +77,76 @@ class RecordTable(ctk.CTkFrame):
             background=[("active", theme.THEME_PRIMARY_HOVER)]
         )
 
-        # Table columns
-        columns = ("id", "name", "description")
-
         self.table = ttk.Treeview(
             self.container,
-            columns=columns,
+            columns=self.record_columns,
             show="headings",
             style="Preview.Treeview"
         )
+        
+        # Column values
+        self.samples = []
+        
+        self.update_columns(self.record_columns)
+        self.propagate_values(self.samples)
 
-        self.table.heading("id", text="Record ID")
-        self.table.heading("name", text="Name")
-        self.table.heading("description", text="Description")
-
-        self.table.column(
-            "id", width=120, anchor="center"
+        # Footer
+        self.status = ctk.CTkLabel(
+            self,
+            text=(
+                f"Showing {len(self.samples)} sample records"
+                if self.samples else "No records to display"
+            ),
+            text_color=theme.THEME_MUTED
         )
 
-        self.table.column(
-            "name", width=200, anchor="w"
+        self.status.pack(
+            anchor="w", padx=20, pady=(5, 15)
         )
-
-        self.table.column(
-            "description", width=350, anchor="w"
-        )
+        
+    def clear_table(self):
+        self.samples = []
+        self.table.delete(*self.table.get_children())
+        if hasattr(self, "status"):
+            self.status.configure(text="No records to display")
+        
+        
+    def propagate_values(self, values):
+        self.table.delete(*self.table.get_children())
+            
+        if not values:
+            self.samples = []
+            if hasattr(self, "status"):
+                self.status.configure(text="No records to display")
+            return
+        
+        self.samples = values.copy()
+            
+        for index, record in enumerate(self.samples):
+            tag = "even" if index % 2 == 0 else "odd"
+    
+            self.table.insert(
+                "",
+                "end",
+                values=record,
+                tags=(tag,)
+            )
+            
+        if hasattr(self, "status"):
+            self.status.configure(text=f"Showing {len(self.samples)} records")
+            
+        
+    def update_columns(self, columns):
+        self.record_columns = columns
+        font = tkfont.Font(family="Helvetica", size=12)
+        
+        self.table.delete(*self.table.get_children())
+        self.table["columns"] = columns
+        
+        # Table columns
+        for column in self.record_columns:
+            self.table.heading(column, text=column)
+            self.table.column(column, width=font.measure(column), anchor="w")
 
         # Alternating row colors
         self.table.tag_configure(
@@ -136,56 +187,3 @@ class RecordTable(ctk.CTkFrame):
         self.horizontal_scrollbar.grid(
             row=1, column=0, sticky="ew"
         )
-
-        # Fictional preview data only
-        samples = [
-            ("001", "Sample A", "Demo record"),
-            ("002", "Sample B", "Demo record"),
-            ("003", "Sample C", "Demo record"),
-            ("004", "Sample D", "Demo record"),
-            ("005", "Sample E", "Demo record")
-        ]
-
-        for index, record in enumerate(samples):
-            tag = "even" if index % 2 == 0 else "odd"
-
-            self.table.insert(
-                "",
-                "end",
-                values=record,
-                tags=(tag,)
-            )
-
-        # Footer
-        self.status = ctk.CTkLabel(
-            self,
-            text=(
-                f"Showing {len(samples)} sample records"
-                if samples else "No records to display"
-            ),
-            text_color=theme.THEME_MUTED
-        )
-
-        self.status.pack(
-            anchor="w", padx=20, pady=(5, 15)
-        )
-
-
-if __name__ == "__main__":
-    ctk.set_appearance_mode("dark")
-
-    root = ctk.CTk()
-    root.title("Record Table Preview")
-    root.geometry("900x550")
-    root.configure(fg_color=theme.THEME_BG)
-
-    table = RecordTable(root)
-
-    table.pack(
-        fill="both",
-        expand=True,
-        padx=20,
-        pady=20
-    )
-
-    root.mainloop()

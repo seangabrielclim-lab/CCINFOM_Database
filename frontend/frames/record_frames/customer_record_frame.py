@@ -77,6 +77,10 @@ class filter_tab(ctk.CTkFrame):
             font=ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"),
             width=90, height=26
         ).grid(row=0, column=0, sticky="", padx=4, pady=4)
+        
+        # table
+        self.table = RecordTable(self, "Sales Record")
+        self.table.grid(row=2, column=0, sticky="nsew", padx=4, pady=4)
 
         # creates subframes. Will be shown depending on choice
         self.filter_frames = {
@@ -93,10 +97,6 @@ class filter_tab(ctk.CTkFrame):
             frame.grid_remove()
         self.on_change(self.options_var.get())
 
-        # table
-        self.table = RecordTable(self)
-        self.table.grid(row=2, column=0, sticky="nsew", padx=4, pady=4)
-
         self.columnconfigure(0, minsize=358, weight=1)
         self.rowconfigure(0, minsize=68, weight=0)
         self.rowconfigure(1, weight=0)
@@ -108,25 +108,55 @@ class filter_tab(ctk.CTkFrame):
         self.fields.rowconfigure(0, minsize=34, weight=0)
         self.fields.rowconfigure(1, weight=1)
 
-    def on_execute_customer_command(self):
-        if self.db is None:
-            return
-        cust_code = self.customer_code_entry.get().strip()
-        if not cust_code:
-            return
-        record, status = get_customer(self.db, cust_code)
-        records = [record] if record else []
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
-
     # Changes subframe when option is changed
     def on_change(self, selected_frame):
         for frame in self.filter_frames.values():
             frame.grid_remove()
         self.filter_frames[selected_frame].grid()
+        
+        self.table.clear_table()
+        
+        if selected_frame == "Customer Code" or selected_frame == "View All":
+            self.table.update_columns(
+                ["Customer ID", 
+                "Customer name",
+                "Contact Number",
+                "Customer Type",
+                "Registration Date",
+                "Country",
+                "Age"
+                ]
+            )
+        elif selected_frame == "Country":
+            self.table.update_columns(
+                ["Customer ID", 
+                "Customer name",
+                "Age",
+                "Contact Number",
+                "Country",
+                ]
+            )
+        elif selected_frame == "Customer Type":
+            self.table.update_columns(
+                ["Custmer ID", 
+                "Customer name",
+                "Age",
+                "Contact Number",
+                "Customer Type",
+                ]
+            )         
+        elif selected_frame == "Period":
+            self.table.update_columns(
+                ["Custmer ID", 
+                "Customer name",
+                "Age",
+                "Contact Number",
+                "Registration Date",
+                ]
+            )
 
-        # creates a frame to display all values
 
+    # creates a frame to display all values
     def viewAll_frame(self):
         frame = ctk.CTkFrame(self.input_frame, fg_color="transparent")
 
@@ -157,8 +187,7 @@ class filter_tab(ctk.CTkFrame):
         if self.db is None:
             return
         records, status = get_all_customers(self.db)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates a category frame
     def category_frame(self):
@@ -203,8 +232,7 @@ class filter_tab(ctk.CTkFrame):
             return
         cat = self.category_option_var.get().strip()
         records, status = filtered_by_customer_type(self.db, cat)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates the country fields frame
     def country_frame(self):
@@ -247,8 +275,7 @@ class filter_tab(ctk.CTkFrame):
         if not country:
             return
         records, status = filtered_by_country(self.db, country)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates the customer fields frame
     def customer_frame(self):
@@ -292,8 +319,7 @@ class filter_tab(ctk.CTkFrame):
         if not customer:
             return
         records, status = get_customer(self.db, customer)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates the period fields frame
     def period_frame(self):
@@ -335,8 +361,7 @@ class filter_tab(ctk.CTkFrame):
             return
         selected_date = self.date_entry.get_date()
         records, status = filtered_by_month(self.db, selected_date.month, selected_date.year)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
 # add record tab
 class add_tab(ctk.CTkFrame):

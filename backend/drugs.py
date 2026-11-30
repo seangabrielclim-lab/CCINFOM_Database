@@ -189,7 +189,7 @@ def filtered_by_period(db, start_date, end_date):
     cursor = db.cursor()
     try:
         query = """
-            SELECT DISTINCT d.product_code, d.product_name
+            SELECT DISTINCT d.product_code, d.product_name, d.availability_status
             FROM drugs_record d
             JOIN resupply_record r ON d.product_code = r.product_code
             WHERE COALESCE(r.recent_date_received, r.date_received) BETWEEN %s AND %s

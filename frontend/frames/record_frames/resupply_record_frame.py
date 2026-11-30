@@ -78,6 +78,10 @@ class filter_tab(ctk.CTkFrame):
             font=ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"),
             width=90, height=26
         ).grid(row=0, column=0, sticky="", padx=4, pady=4)
+        
+        # table
+        self.table = RecordTable(self, "Logistics Record")
+        self.table.grid(row=2, column=0, sticky="nsew", padx=4, pady=4)
 
         # creates subframes. Will be shown depending on choice
         self.filter_frames = {
@@ -93,10 +97,6 @@ class filter_tab(ctk.CTkFrame):
             frame.grid(row=0, column=0, sticky="nsew", padx=6, pady=6)
             frame.grid_remove()
         self.on_change(self.options_var.get())
-
-        # table
-        self.table = RecordTable(self)
-        self.table.grid(row=2, column=0, sticky="nsew", padx=4, pady=4)
 
         self.columnconfigure(0, minsize=358, weight=1)
         self.rowconfigure(0, minsize=68, weight=0)
@@ -114,6 +114,58 @@ class filter_tab(ctk.CTkFrame):
         for frame in self.filter_frames.values():
             frame.grid_remove()
         self.filter_frames[selected_frame].grid()
+        
+        self.table.clear_table()
+        
+        if selected_frame == "View All":
+            self.table.update_columns(
+                ["Supply ID", 
+                "Product ID",
+                "Quantity",
+                "Date Received",
+                "Recent Date Received",
+                "Quantity Received",
+                "Shipping ID",
+                "Resupply Status",
+                "Resupply ID"
+                ]
+            )
+        elif selected_frame == "Product Code":
+            self.table.update_columns(
+                ["Supply ID", 
+                "Quantity Received",
+                "Date Received",
+                ]
+            )
+        elif selected_frame == "Supply Code":
+            self.table.update_columns(
+                ["Supply ID", 
+                "Product ID",
+                "Quantity",
+                "Date Received",
+                "Recent Date Received",
+                "Quantity Received",
+                "Shipping ID",
+                "Resupply Status",
+                "Resupply ID"
+                ]
+            )            
+        elif selected_frame == "Shipment":
+            self.table.update_columns(
+                ["Supply ID", 
+                "Product ID",
+                "Quantity",
+                "Recent Date Received"
+                ]
+            )
+        elif selected_frame == "Status":
+            self.table.update_columns(
+                ["Supply ID", 
+                "Quantity",
+                "Quantity Received"
+                ]
+            )
+
 
     # creates a status frame
     def status_frame(self):
@@ -159,8 +211,7 @@ class filter_tab(ctk.CTkFrame):
             return
         resupply_status = self.status_option_var.get().strip()
         records, status = filter_by_status(self.db, resupply_status)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates a frame to display all values
     def viewAll_frame(self):
@@ -193,8 +244,7 @@ class filter_tab(ctk.CTkFrame):
         if self.db is None:
             return
         records, status = get_all_resupply(self.db)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates the product code fields frame
     def product_frame(self):
@@ -241,8 +291,7 @@ class filter_tab(ctk.CTkFrame):
         if not product_code:
             return
         records, status = filter_by_product(self.db, product_code)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates the supply code fields frame
     def supply_frame(self):
@@ -290,8 +339,7 @@ class filter_tab(ctk.CTkFrame):
             return
         record, status = get_resupply(self.db, supply_code)
         records = [record] if record else []
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
     # creates the period fields frame
     def period_frame(self):
@@ -334,8 +382,7 @@ class filter_tab(ctk.CTkFrame):
         if self.db is None:
             return
         records, status = filter_by_shipment(self.db)
-        if hasattr(self.table, "load_data"):
-            self.table.load_data(records)
+        self.table.propagate_values(records)
 
 class add_tab(ctk.CTkFrame):
     def __init__(self, master, db = None, **kwargs):
