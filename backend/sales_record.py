@@ -1,4 +1,4 @@
-from query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
+from backend.query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 import mysql.connector
 
 def add_transaction(db, transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code):

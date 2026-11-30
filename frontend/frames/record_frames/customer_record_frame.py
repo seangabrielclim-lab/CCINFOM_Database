@@ -4,7 +4,7 @@ from frontend import THEMES as themes
 from tkcalendar import DateEntry
 from frontend.frames.record_table import RecordTable
 from frontend.frames.record_forms.customer_record_form import RecordForm, DeleteRecord, UpdateForm
-from backend.customers import filtered_by_customer_type, filtered_by_month, filtered_by_country, get_all_customers
+from backend.customers import filtered_by_customer_type, filtered_by_month, filtered_by_country, get_all_customers, get_customer
 
 THEME_BG = themes.THEME_BG
 THEME_FG = themes.THEME_FG
@@ -107,6 +107,17 @@ class filter_tab(ctk.CTkFrame):
         self.fields.columnconfigure(2, weight=1)
         self.fields.rowconfigure(0, minsize=34, weight=0)
         self.fields.rowconfigure(1, weight=1)
+
+    def on_execute_customer_command(self):
+        if self.db is None:
+            return
+        cust_code = self.customer_code_entry.get().strip()
+        if not cust_code:
+            return
+        record, status = get_customer(self.db, cust_code)
+        records = [record] if record else []
+        if hasattr(self.table, "load_data"):
+            self.table.load_data(records)
 
     # Changes subframe when option is changed
     def on_change(self, selected_frame):
