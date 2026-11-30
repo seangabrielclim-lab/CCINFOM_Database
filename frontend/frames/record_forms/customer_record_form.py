@@ -27,17 +27,17 @@ class RecordForm(ctk.CTkFrame):
         self.customer_name=ctk.CTkEntry(self, height=35)
         self.customer_name.grid(row=1, column=1,sticky="ew", padx=20, pady=10)
         
-        ctk.CTkLabel(self, text="Contact Information").grid(row=2, column=0,sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Contact Number").grid(row=2, column=0,sticky="w", padx=20, pady=10)
         self.customer_contact=ctk.CTkEntry(self, height=35)
         self.customer_contact.grid(row=2, column=1,sticky="ew", padx=20, pady=10)
         
-        ctk.CTkLabel(self, text="Address").grid(row=3, column=0,sticky="w", padx=20, pady=10)
-        self.customer_address=ctk.CTkEntry(self, height=35)
-        self.customer_address.grid(row=3, column=1,sticky="ew", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Country").grid(row=3, column=0,sticky="w", padx=20, pady=10)
+        self.customer_Country=ctk.CTkEntry(self, height=35)
+        self.customer_Country.grid(row=3, column=1,sticky="ew", padx=20, pady=10)
         
         ctk.CTkLabel(self, text="Customer Type").grid(row=4, column=0,sticky="w", padx=20, pady=10)
         self.customer_type = ctk.CTkOptionMenu(
-                    self, values=["legal", "illegal"], variable=ctk.StringVar().set("legal"),
+                    self, values=["legal", "illegal"], variable=ctk.StringVar(value="legal"),
                     fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
                 )
         self.customer_type.grid(row=4, column=1,sticky="ew", padx=20, pady=10)
@@ -46,11 +46,27 @@ class RecordForm(ctk.CTkFrame):
         self.date_entry = DateEntry(self, date_pattern="yyyy-mm-dd")
         self.date_entry.grid(row=5, column=1, sticky="w", padx=4, pady=4)
         self.date_entry.bind("<Unmap>", lambda _e: self.date_entry.drop_down() if self.date_entry._top_cal.winfo_ismapped() else None)
-        
+                
+        ctk.CTkLabel(
+            self, text="Age"
+        ).grid(
+            row=6, column=0,
+            sticky="w", padx=20, pady=10
+        )
+
+        self.customer_age = ctk.CTkEntry(
+            self, height=35
+        )
+
+        self.customer_age.grid(
+            row=6, column=1,
+            sticky="ew", padx=20, pady=10
+        )
+
         self.entries.update(
             {"name":self.customer_name, 
              "contact":self.customer_contact, 
-             "address":self.customer_address, 
+             "Country":self.customer_Country, 
             }
         )
 
@@ -58,7 +74,7 @@ class RecordForm(ctk.CTkFrame):
             self, fg_color="transparent"
         )
         self.button_frame.grid(
-            row=6, column=0, columnspan=2,
+            row=7, column=0, columnspan=2,
             pady=20
         )
 
@@ -79,7 +95,7 @@ class RecordForm(ctk.CTkFrame):
 
         self.status = ctk.CTkLabel(self, text="")
         self.status.grid(
-            row=7, column=0, columnspan=2,
+            row=8, column=0, columnspan=2,
             pady=10
         )
 
@@ -125,7 +141,7 @@ class DeleteRecord(ctk.CTkFrame):
 
         ctk.CTkLabel(
             self,
-            text="Enter record ID"
+            text="Enter Customer Code"
         ).grid(row=1, column=0, columnspan=2,sticky="w", padx=20, pady=20)
         
         self.id=ctk.CTkEntry(self, height=35)
@@ -217,7 +233,7 @@ class UpdateForm(ctk.CTkFrame):
             sticky="w", padx=20, pady=20
         )
         
-        ctk.CTkLabel(self, text="Customer ID").grid(row=1, column=0,sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Customer Code").grid(row=1, column=0,sticky="w", padx=20, pady=10)
         self.customer_id=ctk.CTkEntry(self, height=35)
         self.customer_id.grid(row=1, column=1,sticky="ew", padx=20, pady=10)
         
@@ -225,25 +241,41 @@ class UpdateForm(ctk.CTkFrame):
         self.customer_name=ctk.CTkEntry(self, height=35)
         self.customer_name.grid(row=2, column=1,sticky="ew", padx=20, pady=10)
         
-        ctk.CTkLabel(self, text="Contact Information").grid(row=3, column=0,sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Contact Number").grid(row=3, column=0,sticky="w", padx=20, pady=10)
         self.customer_contact=ctk.CTkEntry(self, height=35)
         self.customer_contact.grid(row=3, column=1,sticky="ew", padx=20, pady=10)
         
-        ctk.CTkLabel(self, text="Address").grid(row=4, column=0,sticky="w", padx=20, pady=10)
-        self.customer_address=ctk.CTkEntry(self, height=35)
-        self.customer_address.grid(row=4, column=1,sticky="ew", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Country").grid(row=4, column=0,sticky="w", padx=20, pady=10)
+        self.customer_Country=ctk.CTkEntry(self, height=35)
+        self.customer_Country.grid(row=4, column=1,sticky="ew", padx=20, pady=10)
         
         ctk.CTkLabel(self, text="Customer Type").grid(row=5, column=0,sticky="w", padx=20, pady=10)
         self.customer_type = ctk.CTkOptionMenu(
-                    self, values=["legal", "illegal"], variable=ctk.StringVar().set("legal"),
+                    self, values=["legal", "illegal"], variable=ctk.StringVar(value="legal"),
                     fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
                 )
         self.customer_type.grid(row=5, column=1,sticky="ew", padx=20, pady=10)
-        
+
+        ctk.CTkLabel(
+            self, text="Age"
+        ).grid(
+            row=6, column=0,
+            sticky="w", padx=20, pady=10
+        )
+
+        self.customer_age = ctk.CTkEntry(
+            self, height=35
+        )
+
+        self.customer_age.grid(
+            row=6, column=1,
+            sticky="ew", padx=20, pady=10
+        )
+
         self.entries.update(
             {"name":self.customer_name, 
              "contact":self.customer_contact, 
-             "address":self.customer_address, 
+             "Country":self.customer_Country, 
              "id":self.customer_id
             }
         )
@@ -252,7 +284,7 @@ class UpdateForm(ctk.CTkFrame):
             self, fg_color="transparent"
         )
         self.button_frame.grid(
-            row=6, column=0, columnspan=2,
+            row=7, column=0, columnspan=2,
             pady=20
         )
 
@@ -273,7 +305,7 @@ class UpdateForm(ctk.CTkFrame):
 
         self.status = ctk.CTkLabel(self, text="")
         self.status.grid(
-            row=7, column=0, columnspan=2,
+            row=8, column=0, columnspan=2,
             pady=10
         )
 
