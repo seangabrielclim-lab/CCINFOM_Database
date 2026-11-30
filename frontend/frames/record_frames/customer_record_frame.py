@@ -1,5 +1,7 @@
 import customtkinter as ctk
 import tkinter as tk
+import mysql.connector
+from tkinter import messagebox
 from frontend import THEMES as themes
 from tkcalendar import DateEntry
 from frontend.frames.record_table import RecordTable
@@ -313,7 +315,7 @@ class filter_tab(ctk.CTkFrame):
 
         self.create_label(
             frame,
-            "Display all records:"
+            "Display lawful records:"
         ).grid(
             row=1,
             column=1,
@@ -333,8 +335,28 @@ class filter_tab(ctk.CTkFrame):
 
         return frame
 
+    def load_customers(self, predicate="", params=()):
+        self.table.load_data([])
+        if self.db is None or not self.db.is_connected():
+            messagebox.showerror("Error", "Database connection unavailable.", parent=self.winfo_toplevel())
+            return
+        cursor = None
+        try:
+            cursor = self.db.cursor()
+            cursor.execute("""
+                SELECT customer_code, customer_name, customer_type,
+                       registration_date, country, age
+                FROM customers WHERE customer_type = 'legal'
+            """ + predicate + " ORDER BY customer_code", params)
+            self.table.load_data(cursor.fetchall())
+        except mysql.connector.Error:
+            messagebox.showerror("Error", "Unable to retrieve records.", parent=self.winfo_toplevel())
+        finally:
+            if cursor is not None:
+                cursor.close()
+
     def on_execute_viewAll_command(self):
-        pass
+        self.load_customers()
 
     # Customer type filter
     def category_frame(self):
@@ -386,7 +408,11 @@ class filter_tab(ctk.CTkFrame):
         return frame
 
     def on_execute_category_command(self):
-        pass
+        if self.category_option_var.get() != "legal":
+            self.table.load_data([])
+            messagebox.showinfo("Restricted", "This category is preview only.", parent=self.winfo_toplevel())
+            return
+        self.load_customers()
 
     # Country filter
     def country_frame(self):
@@ -435,7 +461,11 @@ class filter_tab(ctk.CTkFrame):
         return frame
 
     def on_execute_country_command(self):
-        pass
+        country = self.country_entry.get().strip()
+        if not country:
+            messagebox.showwarning("Input", "Enter a country.", parent=self.winfo_toplevel())
+            return
+        self.load_customers(" AND country = %s", (country,))
 
     # Customer code filter
     def customer_frame(self):
@@ -484,7 +514,14 @@ class filter_tab(ctk.CTkFrame):
         return frame
 
     def on_execute_customer_command(self):
-        pass
+        try:
+            code = int(self.customer_entry.get().strip())
+            if not 0 < code <= 2147483647:
+                raise ValueError
+        except ValueError:
+            messagebox.showwarning("Input", "Enter a valid customer code.", parent=self.winfo_toplevel())
+            return
+        self.load_customers(" AND customer_code = %s", (code,))
 
     # Period filter
     def period_frame(self):
@@ -495,7 +532,7 @@ class filter_tab(ctk.CTkFrame):
 
         self.create_label(
             frame,
-            "Select order period:"
+            "Registration month:"
         ).grid(
             row=1,
             column=1,
@@ -530,7 +567,8 @@ class filter_tab(ctk.CTkFrame):
         return frame
 
     def on_execute_period_command(self):
-        pass
+        date = self.date_entry.get_date()
+        self.load_customers(" AND MONTH(registration_date) = %s AND YEAR(registration_date) = %s", (date.month, date.year))
 
 
 # Add record tab
