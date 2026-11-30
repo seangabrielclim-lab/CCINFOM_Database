@@ -2,6 +2,24 @@ from backend.query_status import STATUS_ERROR, STATUS_EMPTY, STATUS_NOT_EMPTY
 import mysql.connector
 
 def add_drug(db, product_name, product_category, product_price, quantity_in_stock, minimum_stock_level):
+    approved_products = {
+        "paracetamol",
+        "warfarin",
+        "fexofenadine",
+        "etoricoxib",
+        "epinephrine",
+        "2,4-dichlorobenzyl alcohol",
+        "ibuprofen",
+        "hyoscine n butyl bromide",
+        "lactase",
+        "amlodipine"
+    }
+
+    if product_category != "legal":
+        return False
+
+    if product_name.strip().lower() not in approved_products:
+        return False
     cursor = db.cursor()
 
     query = """
@@ -21,47 +39,72 @@ def add_drug(db, product_name, product_category, product_price, quantity_in_stoc
     finally:
         cursor.close()
 
+
 def del_drug(db, product_code):
-    success = False
     cursor = db.cursor()
 
     query = """
         DELETE FROM drugs_record
         WHERE product_code = %s
+        AND product_category = 'legal'
+        AND LOWER(product_name) IN (
+            'paracetamol', 'warfarin', 'fexofenadine',
+            'etoricoxib', 'epinephrine',
+            '2,4-dichlorobenzyl alcohol', 'ibuprofen',
+            'hyoscine n butyl bromide', 'lactase',
+            'amlodipine'
+        )
     """
 
-    value = [product_code]
     try:
-        cursor.execute(query, value)
+        cursor.execute(query, (product_code,))
+        deleted = cursor.rowcount > 0
         db.commit()
-        if cursor.rowcount >0 :
-            success = True
-        return success
-    except mysql.connector.Error as e:
-        db.rollback()
-        print(e)
-        return success
-    finally:
-        cursor.close()
+        return deleted
 
-def update_drug(db, product_code, availability_status, product_price, quantity_in_stock):
-    cursor = db.cursor()
-
-    query = """
-        UPDATE drugs_record
-        SET availability_status = %s, product_price = %s, quantity_in_stock = %s
-        WHERE product_code = %s
-    """
-    values = [availability_status, product_price, quantity_in_stock, product_code]
-
-    try:
-        cursor.execute(query, values)
-        db.commit()
-        return cursor.rowcount > 0
     except mysql.connector.Error as e:
         db.rollback()
         print(e)
         return False
+
+    finally:
+        cursor.close()
+
+def update_drug(db, product_code, availability_status,
+                product_price, quantity_in_stock):
+
+    cursor = db.cursor()
+
+    query = """
+        UPDATE drugs_record
+        SET product_price = %s,
+            quantity_in_stock = %s
+        WHERE product_code = %s
+        AND product_category = 'legal'
+        AND LOWER(product_name) IN (
+            'paracetamol', 'warfarin', 'fexofenadine',
+            'etoricoxib', 'epinephrine',
+            '2,4-dichlorobenzyl alcohol', 'ibuprofen',
+            'hyoscine n butyl bromide', 'lactase',
+            'amlodipine'
+        )
+    """
+
+    try:
+        cursor.execute(query, (
+            product_price,
+            quantity_in_stock,
+            product_code
+        ))
+        updated = cursor.rowcount > 0
+        db.commit()
+        return updated
+
+    except mysql.connector.Error as e:
+        db.rollback()
+        print(e)
+        return False
+
     finally:
         cursor.close()
 

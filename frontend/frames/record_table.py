@@ -62,16 +62,20 @@ class RecordTable(ctk.CTkFrame):
 
         style.map(
             "Preview.Treeview",
-            background=[("selected", theme.THEME_PRIMARY_HOVER)],
+            background=[
+                ("selected", theme.THEME_PRIMARY_HOVER)
+            ],
             foreground=[("selected", "#ffffff")]
         )
 
         style.map(
             "Preview.Treeview.Heading",
-            background=[("active", theme.THEME_PRIMARY_HOVER)]
+            background=[
+                ("active", theme.THEME_PRIMARY_HOVER)
+            ]
         )
 
-        # Table columns
+        # Default table columns
         columns = ("id", "name", "description")
 
         self.table = ttk.Treeview(
@@ -86,24 +90,32 @@ class RecordTable(ctk.CTkFrame):
         self.table.heading("description", text="Description")
 
         self.table.column(
-            "id", width=120, anchor="center"
+            "id",
+            width=120,
+            anchor="center"
         )
 
         self.table.column(
-            "name", width=200, anchor="w"
+            "name",
+            width=200,
+            anchor="w"
         )
 
         self.table.column(
-            "description", width=350, anchor="w"
+            "description",
+            width=350,
+            anchor="w"
         )
 
         # Alternating row colors
         self.table.tag_configure(
-            "even", background="#2b2b2b"
+            "even",
+            background="#2b2b2b"
         )
 
         self.table.tag_configure(
-            "odd", background="#333333"
+            "odd",
+            background="#333333"
         )
 
         # Vertical scrollbar
@@ -126,27 +138,46 @@ class RecordTable(ctk.CTkFrame):
         )
 
         self.table.grid(
-            row=0, column=0, sticky="nsew"
+            row=0,
+            column=0,
+            sticky="nsew"
         )
 
         self.scrollbar.grid(
-            row=0, column=1, sticky="ns"
+            row=0,
+            column=1,
+            sticky="ns"
         )
 
         self.horizontal_scrollbar.grid(
-            row=1, column=0, sticky="ew"
+            row=1,
+            column=0,
+            sticky="ew"
         )
 
-        # Fictional preview data only
-        samples = [
-            ("001", "Sample A", "Demo record"),
-            ("002", "Sample B", "Demo record"),
-            ("003", "Sample C", "Demo record"),
-            ("004", "Sample D", "Demo record"),
-            ("005", "Sample E", "Demo record")
-        ]
+        # Footer
+        self.status = ctk.CTkLabel(
+            self,
+            text="No records to display",
+            text_color=theme.THEME_MUTED
+        )
 
-        for index, record in enumerate(samples):
+        self.status.pack(
+            anchor="w",
+            padx=20,
+            pady=(5, 15)
+        )
+
+    # Display supplied records
+    def load_data(self, records):
+        records = list(records)
+
+        # Clear previous records
+        for item in self.table.get_children():
+            self.table.delete(item)
+
+        # Insert supplied records
+        for index, record in enumerate(records):
             tag = "even" if index % 2 == 0 else "odd"
 
             self.table.insert(
@@ -156,21 +187,16 @@ class RecordTable(ctk.CTkFrame):
                 tags=(tag,)
             )
 
-        # Footer
-        self.status = ctk.CTkLabel(
-            self,
+        # Update record count
+        self.status.configure(
             text=(
-                f"Showing {len(samples)} sample records"
-                if samples else "No records to display"
-            ),
-            text_color=theme.THEME_MUTED
-        )
-
-        self.status.pack(
-            anchor="w", padx=20, pady=(5, 15)
+                f"Showing {len(records)} records"
+                if records else "No records to display"
+            )
         )
 
 
+# Standalone preview
 if __name__ == "__main__":
     ctk.set_appearance_mode("dark")
 

@@ -1,12 +1,17 @@
 import customtkinter as ctk
 import tkinter as tk
+from tkinter import messagebox
 from frontend import THEMES as theme
+from decimal import Decimal, InvalidOperation
+from backend.drugs import update_drug, add_drug, del_drug
 
 class RecordForm(ctk.CTkFrame):
-    def __init__(self, master, form_title="Sample Record Form", **kwargs):
+    def __init__(self, master, form_title="Sample Record Form",
+                 db=None, **kwargs):
         super().__init__(master, **kwargs)
-        
-        self.entries={}
+
+        self.db = db
+        self.entries = {}
 
         self.columnconfigure(0, weight=0)
         self.columnconfigure(1, weight=1)
@@ -28,7 +33,7 @@ class RecordForm(ctk.CTkFrame):
         
         ctk.CTkLabel(self, text="Product Category").grid(row=2, column=0,sticky="w", padx=20, pady=10)
         self.product_category = ctk.CTkOptionMenu(
-                    self, values=["legal", "illegal"], variable=ctk.StringVar().set("legal"),
+                    self, values=["legal", "illegal"], variable=ctk.StringVar(value="legal"),
                     fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
                 )
         self.product_category.grid(row=2, column=1,sticky="ew", padx=20, pady=10)
@@ -96,20 +101,40 @@ class RecordForm(ctk.CTkFrame):
 
     #NOTE: add sql functions to add records here
     def add_record(self):
-        if any(
-            not entry.get().strip()
-            for entry in self.entries.values()
-        ):
-            self.status.configure(
-                text="Please complete all fields.",
-                text_color="#e77474"
-            )
+        if self.db is None or not self.db.is_connected():
+            self.status.configure(text="Database connection unavailable.", text_color="#e77474")
+            messagebox.showerror("Error", "Database connection unavailable.", parent=self.winfo_toplevel())
             return
-
-        self.status.configure(
-            text="Preview successful. No data saved.",
-            text_color="#66a369"
-        )
+        name = self.product_name.get().strip().lower()
+        category = self.product_category.get()
+        approved = {
+            "paracetamol", "warfarin", "fexofenadine", "etoricoxib",
+            "epinephrine", "2,4-dichlorobenzyl alcohol", "ibuprofen",
+            "hyoscine n butyl bromide", "lactase", "amlodipine"
+        }
+        if category != "legal" or name not in approved:
+            self.status.configure(text="Product is not approved for live inventory.", text_color="#e77474")
+            messagebox.showerror("Error", "Product is not approved for live inventory.", parent=self.winfo_toplevel())
+            return
+        try:
+            price = Decimal(self.price_entry.get().strip())
+            quantity = int(self.quantity_entry.get().strip())
+            minimum = int(self.minstock_entry.get().strip())
+            if not price.is_finite() or not 0 <= price <= Decimal("99999999.99"):
+                raise ValueError
+            if not 0 <= quantity <= 2147483647 or not 0 <= minimum <= 2147483647:
+                raise ValueError
+        except (ValueError, InvalidOperation):
+            self.status.configure(text="Please enter valid product details.", text_color="#e77474")
+            messagebox.showerror("Error", "Please enter valid product details.", parent=self.winfo_toplevel())
+            return
+        if add_drug(self.db, name, category, price, quantity, minimum):
+            self.clear()
+            self.status.configure(text="Record added successfully.", text_color="#66a369")
+            messagebox.showinfo("Add Successful", "Record added successfully.", parent=self.winfo_toplevel())
+        else:
+            self.status.configure(text="Unable to add record.", text_color="#e77474")
+            messagebox.showerror("Error", "Unable to add record.", parent=self.winfo_toplevel())
 
     def clear(self):
         for entry in self.entries.values():
@@ -122,8 +147,9 @@ class RecordForm(ctk.CTkFrame):
      
 # Delete record
 class DeleteRecord(ctk.CTkFrame):
-    def __init__(self, master, **kwargs):
+    def __init__(self, master, db=None, **kwargs):
         super().__init__(master, **kwargs)
+        self.db = db
                
         self.columnconfigure(0, weight=0)
         self.columnconfigure(1, weight=1)
@@ -151,13 +177,27 @@ class DeleteRecord(ctk.CTkFrame):
         ).grid(row=2, column=1, padx=20, pady=10)
         
     def on_confirmation(self):
-        id = self.id.get().strip()
-        confirmation(self, id, on_confirm=self.delete_record)
-        
-        
-    #NOTE: place delete sql function here
-    def delete_record(self, id):
-        pass
+        parent = self.winfo_toplevel()
+        try:
+            product_code = int(self.id.get().strip())
+            if not 0 < product_code <= 2147483647:
+                raise ValueError
+        except ValueError:
+            messagebox.showerror("Invalid Input", "Enter a valid record ID.", parent=parent)
+            return
+        if self.db is None or not self.db.is_connected():
+            messagebox.showerror("Error", "Database connection unavailable.", parent=parent)
+            return
+        if messagebox.askyesno("Delete Confirmation", f"Delete product {product_code}?", parent=parent):
+            self.delete_record(product_code)
+
+    def delete_record(self, product_code):
+        parent = self.winfo_toplevel()
+        if del_drug(self.db, product_code):
+            self.id.delete(0, "end")
+            messagebox.showinfo("Delete Successful", "Record deleted successfully.", parent=parent)
+        else:
+            messagebox.showwarning("Delete Unsuccessful", "No record deleted. The product may be referenced, missing, ineligible, or a database error occurred.", parent=parent)
 
 class confirmation:
     def __init__(self, master, id="", on_confirm=None):
@@ -209,10 +249,11 @@ class confirmation:
         self.root.destroy()
         
 class UpdateForm(ctk.CTkFrame):
-    def __init__(self, master, **kwargs):
+    def __init__(self, master, db=None, **kwargs):
         super().__init__(master, **kwargs)
         
-        self.entries={}
+        self.db = db
+        self.entries = {}
 
         self.columnconfigure(0, weight=0)
         self.columnconfigure(1, weight=1)
@@ -232,12 +273,8 @@ class UpdateForm(ctk.CTkFrame):
         self.product_id=ctk.CTkEntry(self, height=35)
         self.product_id.grid(row=1, column=1,sticky="ew", padx=20, pady=10)
         
-        ctk.CTkLabel(self, text="Product Availability").grid(row=2, column=0,sticky="w", padx=20, pady=10)
-        self.product_status = ctk.CTkOptionMenu(
-                    self, values=["Available", "Not Available"], variable=ctk.StringVar().set("Available"),
-                    fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
-                )
-        self.product_status.grid(row=2, column=1,sticky="ew", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Product Availability").grid(row=2, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Automatically calculated by database").grid(row=2, column=1, sticky="w", padx=20, pady=10)
         
         ctk.CTkLabel(self, text="Price").grid(row=3, column=0,sticky="w", padx=20, pady=10)
         self.price_entry= tk.Spinbox(
@@ -292,20 +329,29 @@ class UpdateForm(ctk.CTkFrame):
 
     #NOTE: add sql functions to add records here
     def update_record(self):
-        if any(
-            not entry.get().strip()
-            for entry in self.entries.values()
-        ):
-            self.status.configure(
-                text="Please complete all fields.",
-                text_color="#e77474"
-            )
+        if self.db is None or not self.db.is_connected():
+            self.status.configure(text="Database connection unavailable.", text_color="#e77474")
+            messagebox.showerror("Error", "Database connection unavailable.", parent=self.winfo_toplevel())
             return
-
+        try:
+            product_code = int(self.product_id.get().strip())
+            price = Decimal(self.price_entry.get().strip())
+            quantity = int(self.quantity_entry.get().strip())
+            if not price.is_finite() or not 0 < product_code <= 2147483647 or not 0 <= price <= Decimal("99999999.99") or not 0 <= quantity <= 2147483647:
+                raise ValueError
+        except (ValueError, InvalidOperation):
+            self.status.configure(text="Please enter valid product details.", text_color="#e77474")
+            messagebox.showerror("Error", "Please enter valid product details.", parent=self.winfo_toplevel())
+            return
+        success = update_drug(self.db, product_code, None, price, quantity)
         self.status.configure(
-            text="Preview successful. No data saved.",
-            text_color="#66a369"
+            text="Record updated successfully." if success else "No eligible record changed or update failed.",
+            text_color="#66a369" if success else "#e77474"
         )
+        if success:
+            messagebox.showinfo("Update Successful", "Record updated successfully.", parent=self.winfo_toplevel())
+        else:
+            messagebox.showwarning("Update Unsuccessful", "No eligible record changed or update failed.", parent=self.winfo_toplevel())
 
     def clear(self):
         for entry in self.entries.values():
