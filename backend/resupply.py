@@ -1,4 +1,4 @@
-from query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
+from backend.query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 import mysql.connector
 
 def add_resupply(db, supply_code, product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id):

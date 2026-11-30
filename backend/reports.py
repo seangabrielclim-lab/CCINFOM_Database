@@ -1,5 +1,5 @@
 import mysql.connector
-from query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
+from backend.query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 
 def generate_sales_report(db, quarter, fiscal_year):
     cursor = db.cursor()

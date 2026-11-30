@@ -1,4 +1,4 @@
-from query_status import STATUS_ERROR, STATUS_EMPTY, STATUS_NOT_EMPTY
+from backend.query_status import STATUS_ERROR, STATUS_EMPTY, STATUS_NOT_EMPTY
 import mysql.connector
 
 def add_drug(db, product_name, product_category, product_price, quantity_in_stock, minimum_stock_level):
@@ -44,30 +44,24 @@ def del_drug(db, product_code):
     finally:
         cursor.close()
 
-def update_drug(db, product_code, product_name, product_category, product_price, quantity_in_stock, minimum_stock_level):
-    success = False
+def update_drug(db, product_code, availability_status, product_price, quantity_in_stock):
     cursor = db.cursor()
 
     query = """
         UPDATE drugs_record
-        SET product_name = %s, product_category = %s, product_price = %s, quantity_in_stock = %s, minimum_stock_level = %s
+        SET availability_status = %s, product_price = %s, quantity_in_stock = %s
         WHERE product_code = %s
     """
-
-    values = [product_name, product_category, product_price, quantity_in_stock, minimum_stock_level, product_code]
+    values = [availability_status, product_price, quantity_in_stock, product_code]
 
     try:
         cursor.execute(query, values)
         db.commit()
-
-        if cursor.rowcount > 0:
-            success = True
-        return success
+        return cursor.rowcount > 0
     except mysql.connector.Error as e:
         db.rollback()
         print(e)
-        return success
-
+        return False
     finally:
         cursor.close()
 

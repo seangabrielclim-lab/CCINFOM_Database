@@ -1,5 +1,5 @@
 import mysql.connector
-from query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
+from backend.query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 
 def add_transpo_record(db, shipping_code, transportation_method,
     delivery_company, transported_quantity, origin_country,
