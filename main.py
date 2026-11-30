@@ -32,7 +32,7 @@ THEME_FONT_SIZE = themes.THEME_FONT_SIZE
 class PharmaFlow(ctk.CTkToplevel):
     def __init__(self, master, login, db=None):
         super().__init__(master)
-        self.title("PharmaFlow - GUI Preview")
+        self.title("PharmaFlow")
         self.geometry("1280x800")
         self.minsize(900, 600)
         self.configure(fg_color=themes.THEME_BG)
@@ -58,7 +58,7 @@ class PharmaFlow(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             self.header,
-            text="PharmaFlow - Academic Preview",
+            text="PharmaFlow",
             font=(themes.THEME_FONT_FAMILY, 20, "bold"),
             text_color=themes.THEME_ACCENT_FG
         ).pack(side="left", padx=20, pady=10)
@@ -75,7 +75,7 @@ class PharmaFlow(ctk.CTkToplevel):
         # Sidebar
         self.sidebar = ctk.CTkFrame(
             self, width=180,
-            fg_color=themes.THEME_BG
+            fg_color=themes.THEME_CARD_BG
         )
         self.sidebar.grid(
             row=1, column=0,
@@ -84,7 +84,7 @@ class PharmaFlow(ctk.CTkToplevel):
 
         ctk.CTkLabel(
             self.sidebar,
-            text="Navigation",
+            text="NAVIGATION",
             font=("Helvetica", 16, "bold")
         ).pack(pady=15)
         
@@ -105,6 +105,19 @@ class PharmaFlow(ctk.CTkToplevel):
             fg_color="#4f4f4f",
             command=lambda: self.show_management_tab("Reports")
         ).pack(padx=10, pady=5)
+        
+        # Sidebar footer
+        ctk.CTkLabel(
+            self.sidebar,
+            text="CCINFOM | Group 9",
+            text_color=themes.THEME_MUTED
+        ).pack(side="bottom", pady=(5, 20))
+
+        ctk.CTkLabel(
+            self.sidebar,
+            text="Database Connected",
+            text_color=themes.THEME_SUCCESS
+        ).pack(side="bottom")
 
         # Main tabs
         self.management_tabs = {
@@ -234,7 +247,7 @@ class PharmaFlow(ctk.CTkToplevel):
 class Login(ctk.CTk):
     def __init__(self):
         super().__init__()
-        self.title("PharmaFlow - Login Preview")
+        self.title("PharmaFlow - Login")
         self.geometry("520x680")
         self.resizable(False, False)
         self.configure(fg_color="#363636")
