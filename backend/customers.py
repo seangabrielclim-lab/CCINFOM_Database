@@ -119,7 +119,7 @@ def filtered_by_country(db, country):
     try:
         query = """
             SELECT customer_code, customer_name, age, contact_number, country
-            FROM customers
+            FROM customers_record
             WHERE country = %s
         """
         values = [country]
@@ -139,7 +139,7 @@ def filtered_by_customer_type(db, customer_type):
     try:
         query = """
             SELECT customer_code, customer_name, age, contact_number, customer_type
-            FROM customers
+            FROM customers_record
             WHERE customer_type = %s
         """
         values = [customer_type]
@@ -159,7 +159,7 @@ def filtered_by_month(db, order_month, order_year):
     try:
         query = """
             SELECT DISTINCT c.customer_code, c.customer_name, c.age, c.contact_number, s.order_date
-            FROM customers c
+            FROM customers_record c
             JOIN sales_distribution s ON c.customer_code = s.customer_code
             WHERE MONTH(s.order_date) = %s AND YEAR(s.order_date) = %s
         """

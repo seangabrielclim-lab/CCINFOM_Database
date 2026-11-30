@@ -19,7 +19,7 @@ create table drugs_record(
     CHECK(minimum_stock_level >= 0)
 );    
 
-create table customers(
+create table customers_record(
 	customer_code INT AUTO_INCREMENT PRIMARY KEY,
     customer_name VARCHAR(150) NOT NULL,
     contact_number VARCHAR(20),
@@ -35,7 +35,7 @@ create table sales_record(
     PRIMARY KEY (transaction_code, product_code),
     FOREIGN KEY (product_code) REFERENCES drugs_record(product_code),
     customer_code INT,
-    FOREIGN KEY (customer_code) REFERENCES customers(customer_code),
+    FOREIGN KEY (customer_code) REFERENCES customers_record(customer_code),
     quantity_sold INT DEFAULT 0,
     date_sold DATE NOT NULL,
     shipping_code INT,
@@ -120,7 +120,7 @@ FOREIGN KEY(shipping_code) REFERENCES transportation_record(shipping_code);
 -- ============================================================
 
 -- customers (codes 1-10)
-INSERT INTO customers
+INSERT INTO customers_record
   (customer_name, contact_number, customer_type, registration_date, country, age)
 VALUES
   ('optimus prime',    '0917-482-6305', 'legal',   '2000-02-15', 'America',  40),

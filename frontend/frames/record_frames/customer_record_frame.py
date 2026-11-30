@@ -284,6 +284,16 @@ class filter_tab(ctk.CTkFrame):
         frame.columnconfigure(3, weight=0)
         frame.columnconfigure(4, weight=1)
         return frame
+    
+    def on_execute_customer_command(self):
+        if self.db is None:
+            return
+        customer = self.customer_code_entry.get().strip()
+        if not customer:
+            return
+        records, status = get_customer(self.db, customer)
+        if hasattr(self.table, "load_data"):
+            self.table.load_data(records)
 
     # creates the period fields frame
     def period_frame(self):
