@@ -5,7 +5,7 @@ from frontend import THEMES as theme
 
 class RecordTable(ctk.CTkFrame):
 
-    def __init__(self, master, **kwargs):
+    def __init__(self, master, record_name="Record Table", **kwargs):
         super().__init__(master, **kwargs)
 
         self.configure(
@@ -16,16 +16,10 @@ class RecordTable(ctk.CTkFrame):
         # Table heading
         ctk.CTkLabel(
             self,
-            text="Record Table",
+            text=record_name,
             font=(theme.THEME_FONT_FAMILY, 22, "bold"),
             text_color=theme.THEME_TEXT
         ).pack(anchor="w", padx=20, pady=(20, 5))
-
-        ctk.CTkLabel(
-            self,
-            text="Sample record preview",
-            text_color=theme.THEME_MUTED
-        ).pack(anchor="w", padx=20, pady=(0, 15))
 
         # Table container
         self.container = ctk.CTkFrame(
