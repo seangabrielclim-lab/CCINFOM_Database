@@ -3,6 +3,7 @@ from tkcalendar import DateEntry
 from tkinter import ttk, messagebox
 from frontend import THEMES as theme
 import mysql.connector
+from backend.reports import generate_destination_report
 
 class destination_report_frame(ctk.CTkFrame):
     def __init__(self, master, db, **kwargs):
@@ -231,17 +232,7 @@ class destination_report_frame(ctk.CTkFrame):
         cursor = None
 
         try:
-            cursor = self.db.cursor()
-
-            cursor.execute("""
-                SELECT product_id,
-                       product_name,
-                       quantity
-                FROM sample_products
-                ORDER BY product_id
-            """)
-
-            records = cursor.fetchall()
+            records = generate_destination_report(self.db, self.category_option_var[1], self.category_option_var[0])
 
             total_products = len(records)
 
