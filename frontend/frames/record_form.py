@@ -46,7 +46,7 @@ class RecordForm(ctk.CTkFrame):
             "Description"
         ]
     
-        for i, field in enumerate(self.fields, start=1):
+        for i, field in enumerate(self.fields, start=2):
 
             label = ctk.CTkLabel(
                 self,
