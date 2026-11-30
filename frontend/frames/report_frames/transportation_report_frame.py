@@ -91,7 +91,8 @@ class transportation_report_frame(ctk.CTkFrame):
         )
         self.category_option.pack(side="left", padx=(20, 6))
         
-        self.date_entry = DateEntry(buttons, date_pattern="yyy-mm-dd").pack(side="left", padx=(20, 6))
+        self.date_entry = DateEntry(buttons, date_pattern="yyyy-mm-dd")
+        self.date_entry.pack(side="left", padx=(20, 6))
 
         
 
