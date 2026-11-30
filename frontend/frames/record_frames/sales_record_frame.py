@@ -303,7 +303,6 @@ class filter_tab(ctk.CTkFrame):
             return
         try:
             qty = int(self.stock_entry.get().strip())
-            print(qty)
         except ValueError:
             return
         records, status = filter_by_quantity(self.db, qty)
