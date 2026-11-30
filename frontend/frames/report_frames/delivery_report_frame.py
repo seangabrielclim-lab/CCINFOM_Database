@@ -90,15 +90,6 @@ class delivery_report_frame(ctk.CTkFrame):
         self.category_option.pack(side="left", padx=(20, 6))
         
         self.date_entry = DateEntry(buttons, date_pattern="yyy-mm-dd").pack(side="left", padx=(20, 6))
-
-        self.execute_command = ctk.CTkButton(
-            buttons, text="Execute", 
-            command=self.generate_report, 
-            fg_color="#79a267", 
-            font=ctk.CTkFont(family="Helvetica", size=13, weight="bold"), 
-            text_color=theme.THEME_ACCENT_FG, width=80, height=30
-        )
-        self.execute_command.pack(side="left", padx=(20, 6))
         
 
         # Table container
@@ -202,8 +193,8 @@ class delivery_report_frame(ctk.CTkFrame):
 
         card = ctk.CTkFrame(
             master,
-            fg_color=theme.THEME_BG,
-            corner_radius=12
+            fg_color=theme.THEME_CARD_BG,
+            corner_radius=theme.THEME_CORNER_RADIUS
         )
 
         card.grid(
