@@ -136,7 +136,7 @@ def get_all_transactions(db):
 def filter_by_destination(db, destination_country):
     cursor = db.cursor()
     query = """
-        SELECT s.transaction_code, s.product_code, tr.order_status, s.shipping_code
+        SELECT s.transaction_code, s.product_code, s.order_status, s.shipping_code
         FROM sales_record s
         JOIN transportation_record tr 
         ON s.shipping_code = tr.shipping_code
@@ -159,7 +159,7 @@ def filter_by_destination(db, destination_country):
 def filter_by_date(db, date_sold):
     cursor = db.cursor()
     query = """
-        SELECT s.transaction_code, s.product_code, tr.order_status, s.shipping_code
+        SELECT s.transaction_code, s.product_code, s.order_status, s.shipping_code
         FROM sales_record s
         JOIN transportation_record tr 
         ON s.shipping_code = tr.shipping_code
@@ -179,16 +179,17 @@ def filter_by_date(db, date_sold):
         cursor.close()
 
 
-def filter_by_status(db):
+def filter_by_status(db, status):
     cursor = db.cursor()
+    
     query = """
-        SELECT s.transaction_code, s.product_code, tr.order_status, s.shipping_code
+        SELECT s.transaction_code, s.product_code, s.order_status, s.shipping_code
         FROM sales_record s
         JOIN transportation_record tr 
         ON s.shipping_code = tr.shipping_code
-        WHERE tr.order_status = 'completed' OR tr.order_status = 'preparing'
+        WHERE s.order_status = %s
     """
-    values = []
+    values = [status]
 
     try:
         cursor.execute(query, values)
@@ -206,7 +207,7 @@ def filter_by_status(db):
 def filter_by_quantity(db, quantity_sold):
     cursor = db.cursor()
     query = """
-        SELECT s.transaction_code, s.product_code, tr.order_status, s.shipping_code
+        SELECT s.transaction_code, s.product_code, s.order_status, s.shipping_code
         FROM sales_record s
         JOIN transportation_record tr 
         ON s.shipping_code = tr.shipping_code
@@ -230,11 +231,11 @@ def filter_by_quantity(db, quantity_sold):
 def filter_by_pending(db):
     cursor = db.cursor()
     query = """
-        SELECT s.transaction_code, s.product_code, tr.order_status, s.shipping_code
+        SELECT s.transaction_code, s.product_code, tr.delivery_status, s.shipping_code
         FROM sales_record s
         JOIN transportation_record tr
         ON s.shipping_code = tr.shipping_code
-        WHERE tr.order_status = 'packaged'
+        WHERE tr.delivery_status = 'packaged'
     """
     values = []
 

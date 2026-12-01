@@ -5,7 +5,7 @@ def add_customer(db, customer_id, customer_name, contact_info, address):
     cursor = db.cursor()
 
     query = """
-        INSERT INTO customers_record(customer_id, customer_name, contact_info, address)
+        INSERT INTO customers_record(customer_code, customer_name, contact_info, address)
         VALUES(%s, %s, %s, %s)
     """
     values = [customer_id, customer_name, contact_info, address]
@@ -28,7 +28,7 @@ def del_customer(db, customer_id):
 
     query = """
         DELETE FROM customers_record
-        WHERE customer_id = %s
+        WHERE customer_code = %s
     """
     values = [customer_id]
 
@@ -53,7 +53,7 @@ def update_customer(db, customer_id, customer_name, contact_info, address):
     query = """
         UPDATE customers_record
         SET customer_name = %s, contact_info = %s, address = %s
-        WHERE customer_id = %s
+        WHERE customer_code = %s
     """
     values = [customer_name, contact_info, address, customer_id]
 
@@ -77,7 +77,7 @@ def get_customer(db, customer_id):
     query = """
         SELECT *
         FROM customers_record
-        WHERE customer_id = %s
+        WHERE customer_code = %s
     """
     values = [customer_id]
 
