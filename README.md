@@ -18,7 +18,7 @@ PharmaFlow is an academic database application that demonstrates relational data
 
 ## Tech Stack
 
-`Python` `CustomTkinter` `MySQL` `Git`
+`Python`  `MySQL` `Git`
 
 ## Developers
 
