@@ -191,7 +191,7 @@ class PharmaFlow(ctk.CTkToplevel):
         sections = [
             "Sales Report",
             "Logistics Report",
-            "Supply Distribution Report",
+            "Inventory Summary Report",
             "Transportation Usage Report",
             "Delivery Status Report",
             "Product Demand Report",
@@ -206,7 +206,7 @@ class PharmaFlow(ctk.CTkToplevel):
         # adding content to the report frames
         sales_report_frame(self.tabs.tab("Sales Report"), self.db).pack(fill="both", expand=True, padx=10, pady=10)
         logistics_report_frame(self.tabs.tab("Logistics Report"), self.db).pack(fill="both", expand=True, padx=10, pady=10)
-        supply_report_frame(self.tabs.tab("Supply Distribution Report"), self.db).pack(fill="both", expand=True, padx=10, pady=10)
+        supply_report_frame(self.tabs.tab("Inventory Summary Report"), self.db).pack(fill="both", expand=True, padx=10, pady=10)
         transportation_report_frame(self.tabs.tab("Transportation Usage Report"), self.db).pack(fill="both", expand=True, padx=10, pady=10)
         delivery_report_frame(self.tabs.tab("Delivery Status Report"), self.db).pack(fill="both", expand=True, padx=10, pady=10)
         demand_report_frame(self.tabs.tab("Product Demand Report"), self.db).pack(fill="both", expand=True, padx=10, pady=10)
