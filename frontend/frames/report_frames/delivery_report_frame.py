@@ -74,22 +74,11 @@ class delivery_report_frame(ctk.CTkFrame):
             command=self.clear_report
         ).pack(side="left")
         
-        # creates a category 
-        self.category_option_var = ctk.StringVar()
-        self.category_option_var.set("Fiscal")
-        
         ctk.CTkLabel(
             buttons, text="Period:", 
             font = ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold"),
             text_color="#FFFFFF"
         ).pack(side="left", padx=(20, 6))
-        
-        self.category_option = ctk.CTkOptionMenu(
-            buttons, 
-            values=["Fiscal", "Monthly"], variable=self.category_option_var,
-            fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
-        )
-        self.category_option.pack(side="left", padx=(20, 6))
         
         self.date_entry = DateEntry(buttons, date_pattern="yyyy-mm-dd")
         self.date_entry.pack(side="left", padx=(20, 6))
@@ -241,8 +230,33 @@ class delivery_report_frame(ctk.CTkFrame):
             self.table.heading("delayed", text="Delayed")
             self.table.column("delayed", width=200, anchor="center")
 
+        try:
+            selected_date = self.date_entry.get_date()
+            records, status = generate_delivery_status_report(self.db, selected_date.month, selected_date.year)
+
+            # Match the table columns to the selected report's query results.
+            columns = ('completed', 'pending', 'delayed')
+            self.table.configure(columns=columns)
+            self.table.heading("completed", text="Completed")
+            self.table.column("completed", width=200, anchor="center")
+            self.table.heading("pending", text="Pending")
+            self.table.column("pending", width=200, anchor="center")
+            self.table.heading("delayed", text="Delayed")
+            self.table.column("delayed", width=200, anchor="center")
+
             for item in self.table.get_children():
                 self.table.delete(item)
+
+            if status == STATUS_ERROR:
+                self.status.configure(
+                    text="Failed to generate report. Check the database connection.",
+                    text_color=theme.THEME_ERROR
+                )
+                messagebox.showerror(
+                    "Report Error",
+                    "The report could not be generated. Check the application console for details."
+                )
+                return
 
             if status == STATUS_ERROR:
                 self.status.configure(

@@ -74,27 +74,15 @@ class transportation_report_frame(ctk.CTkFrame):
             command=self.clear_report
         ).pack(side="left")
         
-        # creates a category 
-        self.category_option_var = ctk.StringVar()
-        self.category_option_var.set("Fiscal")
-        
         ctk.CTkLabel(
             buttons, text="Period:", 
             font = ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold"),
             text_color="#FFFFFF"
         ).pack(side="left", padx=(20, 6))
         
-        self.category_option = ctk.CTkOptionMenu(
-            buttons, 
-            values=["Fiscal", "Monthly"], variable=self.category_option_var,
-            fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
-        )
-        self.category_option.pack(side="left", padx=(20, 6))
-        
         self.date_entry = DateEntry(buttons, date_pattern="yyyy-mm-dd")
         self.date_entry.pack(side="left", padx=(20, 6))
 
-        
 
         # Table container
         container = ctk.CTkFrame(self)

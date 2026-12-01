@@ -5,9 +5,8 @@ from tkinter import messagebox
 from frontend import THEMES as themes
 from tkcalendar import DateEntry
 from frontend.frames.record_table import RecordTable
-from frontend.frames.record_forms.customer_record_form import (RecordForm,DeleteRecord,UpdateForm)
-from backend.customers import get_all_customers
-from backend.query_status import STATUS_ERROR
+from frontend.frames.record_forms.customer_record_form import RecordForm, DeleteRecord, UpdateForm
+from backend.customers import filtered_by_customer_type, filtered_by_month, filtered_by_country, get_all_customers, get_customer
 
 THEME_BG = themes.THEME_BG
 THEME_FG = themes.THEME_FG
@@ -146,24 +145,17 @@ class filter_tab(ctk.CTkFrame):
         )
 
         ctk.CTkLabel(
-            self.fields,
-            text="Filter by:",
+            self.fields, text="Filter by:",
             text_color="#FFFFFF",
-            font=ctk.CTkFont(
-                family=THEME_FONT_FAMILY,
-                size=THEME_FONT_SIZE,
-                weight="bold"
-            ),
-            width=90,
-            height=26
-        ).grid(
-            row=0,
-            column=0,
-            padx=4,
-            pady=4
-        )
+            font=ctk.CTkFont(family="Helvetica", size=THEME_FONT_SIZE, weight="bold"),
+            width=90, height=26
+        ).grid(row=0, column=0, sticky="", padx=4, pady=4)
+        
+        # table
+        self.table = RecordTable(self, "Sales Record")
+        self.table.grid(row=2, column=0, sticky="nsew", padx=4, pady=4)
 
-        # Filter subframes
+        # creates subframes. Will be shown depending on choice
         self.filter_frames = {
             "Customer type": self.category_frame(),
             "Country": self.country_frame(),
@@ -172,6 +164,7 @@ class filter_tab(ctk.CTkFrame):
             "View All": self.viewAll_frame()
         }
 
+        # Shows the default subframe
         for frame in self.filter_frames.values():
             frame.grid(
                 row=0,
@@ -184,73 +177,7 @@ class filter_tab(ctk.CTkFrame):
 
         self.on_change(self.options_var.get())
 
-        # Customer table
-        self.table = RecordTable(
-            self,
-            "Customer Records"
-        )
-
-        columns = (
-            "code",
-            "name",
-            "type",
-            "registration",
-            "country",
-            "age"
-        )
-
-        headings = (
-            "Customer Code",
-            "Customer Name",
-            "Customer Type",
-            "Registration Date",
-            "Country",
-            "Age"
-        )
-
-        widths = (
-            130,
-            200,
-            140,
-            160,
-            140,
-            80
-        )
-
-        self.table.table.configure(
-            columns=columns
-        )
-
-        for column, heading, width in zip(
-            columns,
-            headings,
-            widths
-        ):
-            self.table.table.heading(
-                column,
-                text=heading
-            )
-
-            self.table.table.column(
-                column,
-                width=width,
-                anchor="center"
-            )
-
-        self.table.grid(
-            row=2,
-            column=0,
-            sticky="nsew",
-            padx=4,
-            pady=4
-        )
-
-        self.columnconfigure(
-            0,
-            minsize=358,
-            weight=1
-        )
-
+        self.columnconfigure(0, minsize=358, weight=1)
         self.rowconfigure(0, minsize=68, weight=0)
         self.rowconfigure(1, weight=0)
         self.rowconfigure(2, weight=1)
@@ -270,6 +197,51 @@ class filter_tab(ctk.CTkFrame):
     def on_change(self, selected_frame):
         for frame in self.filter_frames.values():
             frame.grid_remove()
+        self.filter_frames[selected_frame].grid()
+        
+        self.table.clear_table()
+        
+        if selected_frame == "Customer Code" or selected_frame == "View All":
+            self.table.update_columns(
+                ["Customer ID", 
+                "Customer name",
+                "Contact Number",
+                "Customer Type",
+                "Registration Date",
+                "Country",
+                "Age"
+                ]
+            )
+        elif selected_frame == "Country":
+            self.table.update_columns(
+                ["Customer ID", 
+                "Customer name",
+                "Age",
+                "Contact Number",
+                "Country",
+                ]
+            )
+        elif selected_frame == "Customer Type":
+            self.table.update_columns(
+                ["Custmer ID", 
+                "Customer name",
+                "Age",
+                "Contact Number",
+                "Customer Type",
+                ]
+            )         
+        elif selected_frame == "Period":
+            self.table.update_columns(
+                ["Custmer ID", 
+                "Customer name",
+                "Age",
+                "Contact Number",
+                "Registration Date",
+                ]
+            )
+
+
+    # creates a frame to display all values
 
         self.filter_frames[selected_frame].grid()
 
@@ -354,18 +326,12 @@ class filter_tab(ctk.CTkFrame):
                 cursor.close()
 
     def on_execute_viewAll_command(self):
-        records, status = get_all_customers(self.db)
-
-        if status == STATUS_ERROR:
-            messagebox.showerror(
-                "Database Error",
-                "Unable to retrieve customer records."
-            )
+        if self.db is None:
             return
+        records, status = get_all_customers(self.db)
+        self.table.propagate_values(records)
 
-        self.table.load_data(records)
-    
-    # Customer type filter
+    # creates a category frame
     def category_frame(self):
         frame = ctk.CTkFrame(
             self.input_frame,
@@ -473,6 +439,13 @@ class filter_tab(ctk.CTkFrame):
             messagebox.showwarning("Input", "Enter a country.", parent=self.winfo_toplevel())
             return
         self.load_customers(" AND country = %s", (country,))
+        if self.db is None:
+            return
+        country = self.country_entry.get().strip()
+        if not country:
+            return
+        records, status = filtered_by_country(self.db, country)
+        self.table.propagate_values(records)
 
     # Customer code filter
     def customer_frame(self):
@@ -580,8 +553,7 @@ class filter_tab(ctk.CTkFrame):
 
 # Add record tab
 class add_tab(ctk.CTkFrame):
-
-    def __init__(self, master, **kwargs):
+    def __init__(self, master, db=None, **kwargs):
         super().__init__(master, **kwargs)
 
         self.add_form = RecordForm(
@@ -616,6 +588,10 @@ class update_tab(ctk.CTkFrame):
 
     def __init__(self, master, **kwargs):
         super().__init__(master, **kwargs)
+        self.db = db
+        UpdateForm(self, db=self.db).pack(fill="both", expand=True, padx=10, pady=10)
+
+
 
         UpdateForm(self).pack(
             fill="both",
