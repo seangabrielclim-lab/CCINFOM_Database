@@ -1,33 +1,36 @@
 # PharmaFlow
+**A Drug Supply Chain and Logistics Management System**
 
-**CCINFOM – Database Application Project**  
-De La Salle University | College of Computer Studies  
-Group 9 – S40H | Term 1, AY 2026–2027
+`CCINFOM` · `S40H` · `Group 9`
 
-## Overview
+## About the Project
 
-PharmaFlow is an academic database application designed to demonstrate pharmaceutical supply chain management through relational databases, record management, and report generation.
+PharmaFlow is an academic database application that demonstrates relational database management through an interactive graphical interface, organized record management, and report generation.
 
-## Features
+## Key Features
 
-- Drug, Customer, Sales, Resupply, and Logistics Records
-- Record management and filtering
+- Five record management modules
 - Seven report generation modules
+- Record filtering and input validation
 - Automatic inventory availability calculation
-- Database authentication and input validation
-- Modular frontend and backend architecture
+- MySQL database integration
+- Three-tier system architecture
 
-## Technologies Used
+## Tech Stack
 
-- Python
-- MySQL
-- MySQL Connector
-- Git and GitHub
+`Python` `CustomTkinter` `MySQL` `Git`
 
-## Architecture
+## Developers
 
-The application follows a three-tier architecture consisting of the presentation, application, and database layers.
+- Chua, Hannelle Celinne
+- Garciano, Steven John
+- Lim, Sean Gabriel
+- Romanillos, Jose Francis
 
-## Disclaimer
+---
 
-This project is developed exclusively for academic and educational purposes as part of the CCINFOM course requirements.
+**De La Salle University – Manila**  
+College of Computer Studies  
+Term 1, Academic Year 2026–2027
+
+*Developed in partial fulfillment of the requirements for CCINFOM (Information Management). Strictly for academic and educational purposes.*
