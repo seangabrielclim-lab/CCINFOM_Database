@@ -33,12 +33,59 @@ class RecordForm(ctk.CTkFrame):
         self.product_name=ctk.CTkEntry(self, height=35)
         self.product_name.grid(row=1, column=1,sticky="ew", padx=20, pady=10)
         
-        ctk.CTkLabel(self, text="Regulatory Classification").grid(row=2, column=0,sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(
+            self, text="Therapeutic Category"
+        ).grid(
+            row=2, column=0, sticky="w",
+            padx=20, pady=10
+        )
+
+        self.category_frame = ctk.CTkFrame(
+            self, fg_color="transparent"
+        )
+        self.category_frame.grid(
+            row=2, column=1, sticky="ew",
+            padx=20, pady=10
+        )
+
+        self.category_frame.columnconfigure(0, weight=1)
+        self.category_frame.columnconfigure(1, weight=1)
+
+        self.category_var = ctk.StringVar(
+            value="Analgesic"
+        )
+
         self.product_category = ctk.CTkOptionMenu(
-                    self, values=["legal", "illegal"], variable=ctk.StringVar(value="legal"),
-                    fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
-                )
-        self.product_category.grid(row=2, column=1,sticky="ew", padx=20, pady=10)
+            self.category_frame,
+            values=[
+                "Analgesic",
+                "Anticoagulant",
+                "Antihistamine",
+                "NSAID",
+                "Adrenergic Agonist",
+                "Antiseptic",
+                "Antispasmodic",
+                "Digestive Enzyme",
+                "Calcium Channel Blocker",
+                "Vitamin",
+                "Other"
+            ],
+            variable=self.category_var,
+            command=self.on_category_change,
+            fg_color=theme.THEME_ACCENT,
+            text_color=theme.THEME_ACCENT_FG,
+            height=35
+        )
+
+        self.product_category.grid(
+            row=0, column=0, sticky="ew"
+        )
+
+        self.other_category = ctk.CTkEntry(
+            self.category_frame,
+            placeholder_text="Specify category",
+            height=35
+        )
         
         ctk.CTkLabel(self, text="Price").grid(row=3, column=0,sticky="w", padx=20, pady=10)
         self.price_entry= tk.Spinbox(
@@ -101,6 +148,46 @@ class RecordForm(ctk.CTkFrame):
             pady=10
         )
 
+    def get_categories(self):
+        categories = []
+        cursor = None
+
+        try:
+            cursor = self.db.cursor()
+
+            cursor.execute("""
+                SELECT DISTINCT therapeutic_category
+                FROM approved_products
+                WHERE is_active = TRUE
+                AND therapeutic_category <> 'Unclassified'
+                ORDER BY therapeutic_category
+            """)
+
+            categories = [
+                row[0] for row in cursor.fetchall()
+            ]
+
+        except mysql.connector.Error as e:
+            print(f"Category error: {e}")
+
+        finally:
+            if cursor is not None:
+                cursor.close()
+
+        return categories + ["Other"]
+    
+    
+    def on_category_change(self, selected):
+        if selected == "Other":
+            self.other_category.grid(
+                row=0, column=1,
+                sticky="ew", padx=(10, 0)
+            )
+            self.other_category.focus()
+        else:
+            self.other_category.grid_remove()
+            self.other_category.delete(0, "end")
+    
     #NOTE: add sql functions to add records here
     def add_record(self):
         if self.db is None or not self.db.is_connected():
@@ -108,7 +195,21 @@ class RecordForm(ctk.CTkFrame):
             messagebox.showerror("Error", "Database connection unavailable.", parent=self.winfo_toplevel())
             return
         name = self.product_name.get().strip().lower()
-        category = self.product_category.get()
+        
+        category = "legal"
+
+        therapeutic_category = self.category_var.get()
+
+        if therapeutic_category == "Other":
+            therapeutic_category = self.other_category.get().strip()
+
+        if not therapeutic_category or len(therapeutic_category) > 100:
+            messagebox.showerror(
+                "Invalid Category",
+                "Please enter a valid therapeutic category.",
+                parent=self.winfo_toplevel()
+            )
+            return
         
         if category != "legal" or not is_approved_product(self.db, name):
             self.status.configure(
@@ -179,7 +280,7 @@ class RecordForm(ctk.CTkFrame):
                 cursor.close()
 
 
-        if add_drug(self.db, name, category, price, quantity, minimum):
+        if add_drug(self.db,name,category,price,quantity,minimum,therapeutic_category=therapeutic_category):
             self.clear()
             self.status.configure(text="Record added successfully.", text_color="#66a369")
             messagebox.showinfo("Add Successful", "Record added successfully.", parent=self.winfo_toplevel())
@@ -191,6 +292,9 @@ class RecordForm(ctk.CTkFrame):
         for entry in self.entries.values():
             entry.delete(0, "end")
 
+        self.category_var.set("Analgesic")
+        self.other_category.delete(0, "end")
+        self.other_category.grid_remove()
         self.status.configure(text="")
         
     def set_fields(self, fields):

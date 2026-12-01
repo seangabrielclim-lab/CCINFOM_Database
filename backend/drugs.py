@@ -32,7 +32,8 @@ def is_approved_product(db, product_name):
 
 def add_drug(db, product_name, product_category,
              product_price, quantity_in_stock,
-             minimum_stock_level):
+             minimum_stock_level,
+             therapeutic_category=None):
 
     if product_category != "legal":
         return False
@@ -54,7 +55,7 @@ def add_drug(db, product_name, product_category,
         SELECT
             product_name,
             'legal',
-            therapeutic_category,
+            COALESCE(%s, therapeutic_category),
             %s, %s, %s
         FROM approved_products
         WHERE LOWER(TRIM(product_name)) = %s
@@ -62,6 +63,7 @@ def add_drug(db, product_name, product_category,
     """
 
     values = (
+        therapeutic_category,
         product_price,
         quantity_in_stock,
         minimum_stock_level,
