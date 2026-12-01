@@ -245,9 +245,9 @@ class delivery_report_frame(ctk.CTkFrame):
                 return
 
             # Update this report's summary cards.
-            self.completed_label.configure(text=str(records[0]))
-            self.pending_label.configure(text=str(records[1]))
-            self.delayed_label.configure(text=str(records[2]))
+            self.completed_label.configure(text=str(records[0][0]))
+            self.pending_label.configure(text=str(records[0][1]))
+            self.delayed_label.configure(text=str(records[0][2]))
 
             if status == STATUS_EMPTY or not records:
                 self.status.configure(
