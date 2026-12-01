@@ -61,7 +61,7 @@ class filter_tab(ctk.CTkFrame):
 
         self.options = ctk.CTkOptionMenu(
             self.fields,
-            values=["Status", "Destination Country", "Quantity", "Transaction Date", "Customer", "Shipping Code",
+            values=["Status", "Destination Country", "Quantity", "Transaction Date", "Customer Code", "Shipping Code",
                     "Transaction Code", "View All"],
             variable=self.options_var, command=self.on_change,
             fg_color=THEME_ACCENT, text_color=THEME_ACCENT_FG, width=100, height=30
@@ -89,7 +89,7 @@ class filter_tab(ctk.CTkFrame):
             "Destination Country": self.country_frame(),
             "Quantity": self.quantity_frame(),
             "Transaction Date": self.period_frame(),
-            "Customer": self.customer_frame(),
+            "Customer Code": self.customer_frame(),
             "Shipping Code": self.shipping_frame(),
             "Transaction Code": self.transaction_frame(),
             "View All": self.viewAll_frame()
@@ -120,7 +120,7 @@ class filter_tab(ctk.CTkFrame):
         
         self.table.clear_table()
         
-        if selected_frame == "Customer" or selected_frame == "Transaction Code" or selected_frame == "View All":
+        if selected_frame == "Customer Code" or selected_frame == "Transaction Code" or selected_frame == "View All":
             self.table.update_columns(
                 ["Transaction ID", 
                 "Product ID",
@@ -188,7 +188,7 @@ class filter_tab(ctk.CTkFrame):
 
         self.category_option = ctk.CTkOptionMenu(
             frame,
-            values=["pending", "complete"], variable=self.category_option_var,
+            values=["pending", "completed"], variable=self.category_option_var,
             fg_color=THEME_ACCENT, text_color=THEME_ACCENT_FG, height=28
         )
         self.category_option.grid(row=1, column=2, sticky="ew", padx=4, pady=4)
@@ -214,7 +214,7 @@ class filter_tab(ctk.CTkFrame):
     def on_execute_status_command(self):
         if self.db is None:
             return
-        records, status = filter_by_status(self.db)
+        records, status = filter_by_status(self.db, self.category_option.get().strip())
         self.table.propagate_values(records)
 
     # creates the country fields frame
