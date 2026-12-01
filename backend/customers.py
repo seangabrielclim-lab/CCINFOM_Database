@@ -1,14 +1,14 @@
 from backend.query_status import STATUS_ERROR, STATUS_EMPTY, STATUS_NOT_EMPTY
 import mysql.connector
 
-def add_customer(db, customer_id, customer_name, contact_info, address):
+def add_customer(db, customer_name, contact_info, address):
     cursor = db.cursor()
 
     query = """
-        INSERT INTO customers_record(customer_code, customer_name, contact_info, address)
+        INSERT INTO customers(customer_name, contact_info, address)
         VALUES(%s, %s, %s, %s)
     """
-    values = [customer_id, customer_name, contact_info, address]
+    values = [customer_name, contact_info, address]
 
     try:
         cursor.execute(query, values)
@@ -27,7 +27,7 @@ def del_customer(db, customer_id):
     cursor = db.cursor()
 
     query = """
-        DELETE FROM customers_record
+        DELETE FROM customers
         WHERE customer_code = %s
     """
     values = [customer_id]
@@ -51,7 +51,7 @@ def update_customer(db, customer_id, customer_name, contact_info, address):
     cursor = db.cursor()
 
     query = """
-        UPDATE customers_record
+        UPDATE customers
         SET customer_name = %s, contact_info = %s, address = %s
         WHERE customer_code = %s
     """
@@ -76,7 +76,7 @@ def get_customer(db, customer_id):
 
     query = """
         SELECT *
-        FROM customers_record
+        FROM customers
         WHERE customer_code = %s
     """
     values = [customer_id]
@@ -133,7 +133,7 @@ def filtered_by_country(db, country):
     try:
         query = """
             SELECT customer_code, customer_name, age, contact_number, country
-            FROM customers_record
+            FROM customers
             WHERE country = %s
         """
         values = [country]
@@ -153,7 +153,7 @@ def filtered_by_customer_type(db, customer_type):
     try:
         query = """
             SELECT customer_code, customer_name, age, contact_number, customer_type
-            FROM customers_record
+            FROM customers
             WHERE customer_type = %s
         """
         values = [customer_type]
@@ -173,7 +173,7 @@ def filtered_by_month(db, order_month, order_year):
     try:
         query = """
             SELECT DISTINCT c.customer_code, c.customer_name, c.age, c.contact_number, s.order_date
-            FROM customers_record c
+            FROM customers c
             JOIN sales_distribution s ON c.customer_code = s.customer_code
             WHERE MONTH(s.order_date) = %s AND YEAR(s.order_date) = %s
         """
