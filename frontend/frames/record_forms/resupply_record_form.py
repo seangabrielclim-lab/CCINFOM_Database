@@ -2,7 +2,7 @@ import customtkinter as ctk
 import tkinter as tk
 from tkcalendar import DateEntry
 from frontend import THEMES as theme
-from backend.resupply import delete_resupply, add_resupply, update_resupply
+from backend.resupply import delete_resupply, add_resupply, update_resupply, get_resupply
 
 
 class RecordForm(ctk.CTkFrame):
@@ -83,7 +83,7 @@ class RecordForm(ctk.CTkFrame):
         self.recentdate_entry = DateEntry(self, date_pattern="yyyy-mm-dd")
         self.recentdate_entry.grid(row=9, column=1, sticky="w", padx=4, pady=4)
         self.recentdate_entry.bind("<Unmap>", lambda
-            _e: self.recentdate_entry.drop_down() if self.recentdate_entry._top_cal.winfo_ismapped() else None)
+            _e: self.recentdate_entry.drop_down() if self.recentdate_entry._top_cal.winfo_ismapped() else None)           
 
         self.entries.update({
             "supply code": self.supply_code,
@@ -316,7 +316,11 @@ class UpdateForm(ctk.CTkFrame):
         self.recentdate_entry.grid(row=4, column=1, sticky="w", padx=4, pady=4)
         self.recentdate_entry.bind("<Unmap>", lambda
             _e: self.recentdate_entry.drop_down() if self.recentdate_entry._top_cal.winfo_ismapped() else None)
-
+        
+        # autofill
+        self.supply_code.bind("<Return>", self.auto_fill)
+        self.supply_code.bind("<FocusOut>", self.auto_fill) 
+        
         self.entries.update({
             "supply code": self.supply_code,
             "quantity received": self.quantityReceived_entry
@@ -342,6 +346,24 @@ class UpdateForm(ctk.CTkFrame):
 
         self.status_label = ctk.CTkLabel(self, text="")
         self.status_label.grid(row=6, column=0, columnspan=2, pady=10)
+        
+    def auto_fill(self, event=None):
+        record, status = get_resupply(self.db, self.supply_code.get().strip())
+        if not record:
+            self.status_label.configure(text="Record not found")
+            return
+        else:
+            _, _, _, _, date, quantity, _, resupplyStatus,_ = record
+            
+        self.quantityReceived_entry.delete(0, "end")
+        self.quantityReceived_entry.insert(0, str(quantity))
+        
+        if date:
+            self.recentdate_entry.set_date(date)
+        else:
+            self.recentdate_entry.delete(0, "end")
+        
+        self.status_var.set(str(resupplyStatus))
 
     def update_record(self):
         if any(not entry.get().strip() for entry in self.entries.values()):

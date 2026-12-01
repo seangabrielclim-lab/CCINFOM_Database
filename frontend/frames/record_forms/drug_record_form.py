@@ -329,6 +329,10 @@ class UpdateForm(ctk.CTkFrame):
             font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
         )
         self.quantity_entry.grid(row=4, column=1, padx=4, pady=4)
+        
+        # autofill
+        self.product_id.bind("<Return>", self.auto_fill)
+        self.product_id.bind("<FocusOut>", self.auto_fill)
 
         self.entries.update({
             "id": self.product_id,
@@ -402,6 +406,25 @@ class UpdateForm(ctk.CTkFrame):
                 text=f"Failed to update record '{product_code}' (check if ID exists).",
                 text_color="#e77474"
             )
+            
+    def auto_fill(self, event=None):
+        record, status = get_drug(self.db, self.product_id.get().strip())
+        if not record:
+            self.status.configure(text="Record not found")
+            return
+        else:
+            _, _, _, price, quantity, _, product_status = record
+            
+        self.price_entry.delete(0, "end")
+        self.price_entry.insert(0, str(price))
+        
+        self.quantity_entry.delete(0, "end")
+        self.quantity_entry.insert(0, str(quantity))
+        
+        if (product_status):
+            self.availability_var.set("Available")
+        else:
+            self.availability_var.set("Not Available")
 
     def clear(self):
         for entry in self.entries.values():

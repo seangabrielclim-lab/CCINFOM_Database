@@ -2,7 +2,7 @@ import customtkinter as ctk
 import tkinter as tk
 from tkcalendar import DateEntry
 from frontend import THEMES as theme
-from backend.transportation import add_transpo_record, update_transpo, del_transpo
+from backend.transportation import add_transpo_record, update_transpo, del_transpo, get_transportation
 
 class RecordForm(ctk.CTkFrame):
     def __init__(self, master, db=None, form_title="Sample Record Form", **kwargs):
@@ -411,6 +411,10 @@ class UpdateForm(ctk.CTkFrame):
             "shipping code": self.shipping_id,
             "transported quantity": self.transported_quantity
         })
+        
+        # autofill
+        self.shipping_id.bind("<Return>", self.auto_fill)
+        self.shipping_id.bind("<FocusOut>", self.auto_fill)
 
         self.button_frame = ctk.CTkFrame(self, fg_color="transparent")
         self.button_frame.grid(row=5, column=0, columnspan=2, pady=20)
@@ -432,6 +436,24 @@ class UpdateForm(ctk.CTkFrame):
 
         self.status = ctk.CTkLabel(self, text="")
         self.status.grid(row=6, column=0, columnspan=2, pady=10)
+        
+    def auto_fill(self, event=None):
+        record, status = get_transportation(self.db, self.shipping_id.get().strip())
+        if not record:
+            self.status.configure(text="Record not found")
+            return
+        else:
+            _, _, _, quantity, _, _, _,_,_,_, date, delstatus,_ = record
+            
+        self.transported_quantity.delete(0, "end")
+        self.transported_quantity.insert(0, str(quantity))
+        
+        if date:
+            self.actual_date.set_date(date)
+        else:
+            self.actual_date.delete(0, "end")
+        
+        self.delivery_status_var.set(str(delstatus))
 
     def update_record(self):
         if any(not entry.get().strip() for entry in self.entries.values()):

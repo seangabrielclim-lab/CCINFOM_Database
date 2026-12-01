@@ -2,7 +2,7 @@ import customtkinter as ctk
 import tkinter as tk
 from tkcalendar import DateEntry
 from frontend import THEMES as theme
-from backend.sales_record import add_transaction, delete_transaction, update_transaction
+from backend.sales_record import add_transaction, delete_transaction, update_transaction, get_transaction
 
 
 class RecordForm(ctk.CTkFrame):
@@ -315,6 +315,10 @@ class UpdateForm(ctk.CTkFrame):
         self.date_entry.grid(row=8, column=1, sticky="w", padx=4, pady=4)
         self.date_entry.bind("<Unmap>", lambda
             _e: self.date_entry.drop_down() if self.date_entry._top_cal.winfo_ismapped() else None)
+        
+        # autofill
+        self.transaction_id.bind("<Return>", self.auto_fill)
+        self.transaction_id.bind("<FocusOut>", self.auto_fill)
 
         self.entries.update({
             "transaction code": self.transaction_id,
@@ -345,6 +349,40 @@ class UpdateForm(ctk.CTkFrame):
 
         self.status_label = ctk.CTkLabel(self, text="")
         self.status_label.grid(row=10, column=0, columnspan=2, pady=10)
+        
+    def auto_fill(self, event=None):
+        record, status = get_transaction(self.db, self.transaction_id.get().strip())
+        if not record:
+            self.status_label.configure(text="Record not found")
+            return
+        else:
+            _, product, customer, quantity, date, shipping, orderStatus, destination = record
+            
+        self.product_code.delete(0, "end")
+        self.product_code.insert(0, str(product))
+                                        
+        self.shipping_code.delete(0, "end")
+        self.shipping_code.insert(0, str(shipping))
+
+        self.customer_code.delete(0, "end")
+        self.customer_code.insert(0, str(customer))
+        
+        self.destination.delete(0, "end")
+        self.destination.insert(0, str(destination))
+        
+        self.quantity_entry.delete(0, "end")
+        self.quantity_entry.insert(0, str(quantity))
+        
+        
+        self.product_code.delete(0, "end")
+        self.product_code.insert(0, str(product))
+        
+        if date:
+            self.date_entry.set_date(date)
+        else:
+            self.date_entry.delete(0, "end")
+        
+        self.status_var.set(str(orderStatus))
 
     def update_record(self):
         if any(not entry.get().strip() for entry in self.entries.values()):

@@ -2,7 +2,7 @@ import customtkinter as ctk
 import tkinter as tk
 from tkcalendar import DateEntry
 from frontend import THEMES as theme
-from backend.customers import add_customer, del_customer, update_customer
+from backend.customers import add_customer, del_customer, update_customer, get_customer
 
 class RecordForm(ctk.CTkFrame):
     def __init__(self, master, db = None, form_title="Sample Record Form", **kwargs):
@@ -53,14 +53,14 @@ class RecordForm(ctk.CTkFrame):
         self.customer_type.grid(row=5, column=1, sticky="ew", padx=20, pady=10)
         
         ctk.CTkLabel(self, text="Age").grid(row=6, column=0, sticky="w", padx=20, pady=10)
-        self.quantity_entry = tk.Spinbox(
+        self.age_entry = tk.Spinbox(
             self,
             width=50,
             from_=0, to=999999,
             bg=theme.THEME_ACCENT_FG,
             font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
         )
-        self.quantity_entry.grid(row=6, column=1, padx=4, pady=4)
+        self.age_entry.grid(row=6, column=1, padx=4, pady=4)
 
         ctk.CTkLabel(self, text="Registration Date").grid(row=7, column=0, sticky="w", padx=20, pady=10)
         self.date_entry = DateEntry(self, date_pattern="yyyy-mm-dd")
@@ -295,6 +295,20 @@ class UpdateForm(ctk.CTkFrame):
             height=28
         )
         self.customer_type.grid(row=5, column=1, sticky="ew", padx=20, pady=10)
+        
+        ctk.CTkLabel(self, text="Age").grid(row=6, column=0, sticky="w", padx=20, pady=10)
+        self.age_entry = tk.Spinbox(
+            self,
+            width=50,
+            from_=0, to=999999,
+            bg=theme.THEME_ACCENT_FG,
+            font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
+        )
+        self.age_entry.grid(row=6, column=1, padx=4, pady=4)
+        
+        # autofill
+        self.customer_id.bind("<Return>", self.auto_fill)
+        self.customer_id.bind("<FocusOut>", self.auto_fill)
 
         self.entries.update({
             "id": self.customer_id,
@@ -304,7 +318,7 @@ class UpdateForm(ctk.CTkFrame):
         })
 
         self.button_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.button_frame.grid(row=6, column=0, columnspan=2, pady=20)
+        self.button_frame.grid(row=7, column=0, columnspan=2, pady=20)
 
         self.preview_button = ctk.CTkButton(
             self.button_frame,
@@ -322,7 +336,30 @@ class UpdateForm(ctk.CTkFrame):
         self.clear_button.pack(side="left", padx=5)
 
         self.status = ctk.CTkLabel(self, text="")
-        self.status.grid(row=7, column=0, columnspan=2, pady=10)
+        self.status.grid(row=8, column=0, columnspan=2, pady=10)
+        
+    def auto_fill(self, event=None):
+        record, status = get_customer(self.db, self.customer_id.get().strip())
+        if not record:
+            self.status.configure(text="Record not found")
+            return
+        else:
+            _, name, contact, type, _, country, age = record
+            
+        self.customer_name.delete(0, "end")
+        self.customer_name.insert(0, str(name))
+        
+        self.customer_contact.delete(0, "end")
+        self.customer_contact.insert(0, str(contact))
+        
+        self.customer_address.delete(0, "end")
+        self.customer_address.insert(0, str(country))
+        
+        self.customer_type_var.set(str(type))
+        
+        self.age_entry.delete(0, "end")
+        self.age_entry.insert(0, str(age))
+
 
     def update_record(self):
         if any(not entry.get().strip() for entry in self.entries.values()):
@@ -354,6 +391,8 @@ class UpdateForm(ctk.CTkFrame):
                 text=f"Failed to update customer '{customer_id}' (check if ID exists).",
                 text_color="#e77474"
             )
+            
+    
 
     def clear(self):
         for entry in self.entries.values():
