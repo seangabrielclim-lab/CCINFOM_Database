@@ -57,6 +57,7 @@ class customer_record_frame(ctk.CTkFrame):
 
         update_tab(
             tab_update,
+            self.db,
             fg_color=THEME_BG
         ).grid(row=0, column=0, sticky="nsew")
 
@@ -306,7 +307,7 @@ class filter_tab(ctk.CTkFrame):
         return frame
 
     def load_customers(self, predicate="", params=()):
-        self.table.load_data([])
+        self.table.propagate_values([])
         if self.db is None or not self.db.is_connected():
             messagebox.showerror("Error", "Database connection unavailable.", parent=self.winfo_toplevel())
             return
@@ -318,7 +319,7 @@ class filter_tab(ctk.CTkFrame):
                        registration_date, country, age
                 FROM customers WHERE customer_type = 'legal'
             """ + predicate + " ORDER BY customer_code", params)
-            self.table.load_data(cursor.fetchall())
+            self.table.propagate_values(cursor.fetchall())
         except mysql.connector.Error:
             messagebox.showerror("Error", "Unable to retrieve records.", parent=self.winfo_toplevel())
         finally:
@@ -382,7 +383,7 @@ class filter_tab(ctk.CTkFrame):
 
     def on_execute_category_command(self):
         if self.category_option_var.get() != "legal":
-            self.table.load_data([])
+            self.table.propagate_values([])
             messagebox.showinfo("Restricted", "This category is preview only.", parent=self.winfo_toplevel())
             return
         self.load_customers()
@@ -586,12 +587,10 @@ class delete_tab(ctk.CTkFrame):
 # Update record tab
 class update_tab(ctk.CTkFrame):
 
-    def __init__(self, master, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
         UpdateForm(self, db=self.db).pack(fill="both", expand=True, padx=10, pady=10)
-
-
 
         UpdateForm(self).pack(
             fill="both",

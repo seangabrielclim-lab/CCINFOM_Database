@@ -230,20 +230,6 @@ class delivery_report_frame(ctk.CTkFrame):
             self.table.heading("delayed", text="Delayed")
             self.table.column("delayed", width=200, anchor="center")
 
-        try:
-            selected_date = self.date_entry.get_date()
-            records, status = generate_delivery_status_report(self.db, selected_date.month, selected_date.year)
-
-            # Match the table columns to the selected report's query results.
-            columns = ('completed', 'pending', 'delayed')
-            self.table.configure(columns=columns)
-            self.table.heading("completed", text="Completed")
-            self.table.column("completed", width=200, anchor="center")
-            self.table.heading("pending", text="Pending")
-            self.table.column("pending", width=200, anchor="center")
-            self.table.heading("delayed", text="Delayed")
-            self.table.column("delayed", width=200, anchor="center")
-
             for item in self.table.get_children():
                 self.table.delete(item)
 
@@ -258,25 +244,10 @@ class delivery_report_frame(ctk.CTkFrame):
                 )
                 return
 
-            if status == STATUS_ERROR:
-                self.status.configure(
-                    text="Failed to generate report. Check the database connection.",
-                    text_color=theme.THEME_ERROR
-                )
-                messagebox.showerror(
-                    "Report Error",
-                    "The report could not be generated. Check the application console for details."
-                )
-                return
-
-            for index, record in enumerate(records):
-                tag = "even" if index % 2 == 0 else "odd"
-                self.table.insert("", "end", values=record, tags=(tag,))
-
             # Update this report's summary cards.
-            self.completed_label.configure(text=str(record[0]))
-            self.pending_label.configure(text=str(record[1]))
-            self.delayed_label.configure(text=str(record[2]))
+            self.completed_label.configure(text=str(records[0]))
+            self.pending_label.configure(text=str(records[1]))
+            self.delayed_label.configure(text=str(records[2]))
 
             if status == STATUS_EMPTY or not records:
                 self.status.configure(

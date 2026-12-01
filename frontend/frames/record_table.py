@@ -142,8 +142,9 @@ class RecordTable(ctk.CTkFrame):
         self.update_columns(self.record_columns)
         self.propagate_values(self.samples)
 
-        # Update record count
-        self.status.configure(
+        # Footer
+        self.status = ctk.CTkLabel(
+            self,
             text=(
                 f"Showing {len(self.samples)} sample records"
                 if self.samples else "No records to display"
