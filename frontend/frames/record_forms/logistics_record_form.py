@@ -443,7 +443,7 @@ class UpdateForm(ctk.CTkFrame):
             self.status.configure(text="Record not found")
             return
         else:
-            _, _, _, quantity, _, _, _,_,_,_, date, delstatus,_ = record
+            _, _, _, quantity, _, _, _,_,_,_, date, delstatus,_,_,_ = record
             
         self.transported_quantity.delete(0, "end")
         self.transported_quantity.insert(0, str(quantity))

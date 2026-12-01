@@ -5,10 +5,11 @@ from tkinter import messagebox
 from frontend import THEMES as theme
 from decimal import Decimal, InvalidOperation
 from backend.drugs import is_approved_product
-from backend.drugs import update_drug, add_drug, del_drug, get_drug
+from backend.drugs import update_drug, add_drug, del_drug
 
 class RecordForm(ctk.CTkFrame):
-    def __init__(self, master, db=None, form_title="Sample Record Form", **kwargs):
+    def __init__(self, master, form_title="Sample Record Form",
+                 db=None, **kwargs):
         super().__init__(master, **kwargs)
 
         self.db = db
@@ -48,36 +49,36 @@ class RecordForm(ctk.CTkFrame):
             font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
         )
         self.price_entry.grid(row=3, column=1, padx=4, pady=4)
-
-        ctk.CTkLabel(self, text="Quantity").grid(row=4, column=0, sticky="w", padx=20, pady=10)
-        self.quantity_entry = tk.Spinbox(
-            self,
-            width=50,
-            from_=0, to=999999,
-            bg=theme.THEME_ACCENT_FG,
+        
+        ctk.CTkLabel(self, text="Quantity").grid(row=4, column=0,sticky="w", padx=20, pady=10)
+        self.quantity_entry= tk.Spinbox(
+            self, 
+            width = 50,
+            from_=0, to=999999, 
+            bg = theme.THEME_ACCENT_FG,
             font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
         )
         self.quantity_entry.grid(row=4, column=1, padx=4, pady=4)
-
-        ctk.CTkLabel(self, text="Minimum Stock Level").grid(row=5, column=0, sticky="w", padx=20, pady=10)
-        self.minstock_entry = tk.Spinbox(
-            self,
-            width=50,
-            from_=0, to=999999,
-            bg=theme.THEME_ACCENT_FG,
+        
+        ctk.CTkLabel(self, text="Minimum Stock Level").grid(row=5, column=0,sticky="w", padx=20, pady=10)
+        self.minstock_entry= tk.Spinbox(
+            self, 
+            width = 50,
+            from_=0, to=999999, 
+            bg = theme.THEME_ACCENT_FG,
             font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
         )
         self.minstock_entry.grid(row=5, column=1, padx=4, pady=4)
 
-        self.entries.update({
-            "name": self.product_name,
-            "price": self.price_entry,
-            "quantity": self.quantity_entry,
-            "min": self.minstock_entry
-        })
+        self.entries.update({"name":self.product_name, "price":self.price_entry, "quantity":self.quantity_entry, "min":self.minstock_entry})
 
-        self.button_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.button_frame.grid(row=6, column=0, columnspan=2, pady=20)
+        self.button_frame = ctk.CTkFrame(
+            self, fg_color="transparent"
+        )
+        self.button_frame.grid(
+            row=6, column=0, columnspan=2,
+            pady=20
+        )
 
         self.preview_button = ctk.CTkButton(
             self.button_frame,
@@ -95,7 +96,10 @@ class RecordForm(ctk.CTkFrame):
         self.clear_button.pack(side="left", padx=5)
 
         self.status = ctk.CTkLabel(self, text="")
-        self.status.grid(row=7, column=0, columnspan=2, pady=10)
+        self.status.grid(
+            row=7, column=0, columnspan=2,
+            pady=10
+        )
 
     #NOTE: add sql functions to add records here
     def add_record(self):
@@ -186,18 +190,18 @@ class RecordForm(ctk.CTkFrame):
     def clear(self):
         for entry in self.entries.values():
             entry.delete(0, "end")
-        self.category_var.set("legal")
-        self.status.configure(text="")
 
+        self.status.configure(text="")
+        
     def set_fields(self, fields):
         self.fields = fields.copy()
      
 # Delete record
 class DeleteRecord(ctk.CTkFrame):
-    def __init__(self, master, db, **kwargs):
+    def __init__(self, master, db=None, **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
-
+               
         self.columnconfigure(0, weight=0)
         self.columnconfigure(1, weight=1)
 
@@ -205,27 +209,24 @@ class DeleteRecord(ctk.CTkFrame):
             self,
             text="Delete Record",
             font=("Helvetica", 22, "bold")
-        ).grid(row=0, column=0, columnspan=2, sticky="w", padx=20, pady=20)
+        ).grid(row=0, column=0, columnspan=2,sticky="w", padx=20, pady=20)
 
         ctk.CTkLabel(
             self,
             text="Enter record ID"
-        ).grid(row=1, column=0, sticky="w", padx=20, pady=20)
-
-        self.id = ctk.CTkEntry(self, height=35)
-        self.id.grid(row=1, column=1, sticky="ew", padx=20, pady=10)
+        ).grid(row=1, column=0, columnspan=2,sticky="w", padx=20, pady=20)
+        
+        self.id=ctk.CTkEntry(self, height=35)
+        self.id.grid(row=1, column=1,sticky="ew", padx=20, pady=10)
 
         ctk.CTkButton(
             self,
             text="Delete",
             fg_color="#c0392b",
-            width=100,
+            width = 100,
             command=self.on_confirmation
         ).grid(row=2, column=1, padx=20, pady=10)
-
-        self.status = ctk.CTkLabel(self, text="")
-        self.status.grid(row=3, column=0, columnspan=2, pady=10)
-
+        
     def on_confirmation(self):
         id = self.id.get().strip()
         if not id.isdecimal() or int(id) <= 0:
@@ -297,8 +298,9 @@ class confirmation:
         self.root.destroy()
         
 class UpdateForm(ctk.CTkFrame):
-    def __init__(self, master, db, **kwargs):
+    def __init__(self, master, db=None, **kwargs):
         super().__init__(master, **kwargs)
+        
         self.db = db
         self.entries = {}
 
@@ -311,12 +313,28 @@ class UpdateForm(ctk.CTkFrame):
             text="Update Record",
             font=("Helvetica", 22, "bold")
         )
-        title.grid(row=0, column=0, columnspan=2, sticky="w", padx=20, pady=20)
-
-        ctk.CTkLabel(self, text="Product ID").grid(row=1, column=0, sticky="w", padx=20, pady=10)
-        self.product_id = ctk.CTkEntry(self, height=35)
-        self.product_id.grid(row=1, column=1, sticky="ew", padx=20, pady=10)
+        title.grid(
+            row=0, column=0, columnspan=2,
+            sticky="w", padx=20, pady=20
+        )
         
+        ctk.CTkLabel(self, text="Product ID").grid(
+            row=1, column=0, sticky="w", padx=20, pady=10
+        )
+
+        self.product_id = ctk.CTkEntry(self, height=35)
+        self.product_id.grid(
+            row=1, column=1, sticky="ew", padx=20, pady=10
+        )
+
+        self.product_id.bind("<Return>", self.load_product)
+        self.product_id.bind("<FocusOut>", self.load_product)
+
+        # Product Name
+        ctk.CTkLabel(self, text="Product Name").grid(
+            row=2, column=0, sticky="w", padx=20, pady=10
+        )
+
         self.product_details = ctk.CTkLabel(
             self, text="—", anchor="w"
         )
@@ -324,53 +342,62 @@ class UpdateForm(ctk.CTkFrame):
             row=2, column=1, sticky="ew", padx=20, pady=10
         )
 
-        ctk.CTkLabel(self, text="Product Availability").grid(row=2, column=0, sticky="w", padx=20, pady=10)
-        self.availability_var = ctk.StringVar(value="Available")
-        self.product_status = ctk.CTkOptionMenu(
-            self,
-            values=["Available", "Not Available"],
-            variable=self.availability_var,
-            fg_color=theme.THEME_ACCENT,
-            text_color=theme.THEME_ACCENT_FG,
-            height=28
+        # Product Availability
+        ctk.CTkLabel(self, text="Product Availability").grid(
+            row=3, column=0, sticky="w", padx=20, pady=10
         )
-        self.product_status.grid(row=2, column=1, sticky="ew", padx=20, pady=10)
 
-        ctk.CTkLabel(self, text="Price").grid(row=3, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(
+            self, text="Automatically calculated by database"
+        ).grid(
+            row=3, column=1, sticky="w", padx=20, pady=10
+        )
+
+        # Price
+        ctk.CTkLabel(self, text="Price").grid(
+            row=4, column=0, sticky="w", padx=20, pady=10
+        )
+
         self.price_entry = tk.Spinbox(
-            self,
-            width=50,
-            from_=0, to=999999,
+            self, width=50, from_=0, to=999999,
             bg=theme.THEME_ACCENT_FG,
-            font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
+            font=ctk.CTkFont(
+                family="Helvetica",
+                size=theme.THEME_FONT_SIZE,
+                weight="bold"
+            )
         )
-        self.price_entry.grid(row=3, column=1, padx=4, pady=4)
-
-        ctk.CTkLabel(self, text="Quantity").grid(row=4, column=0, sticky="w", padx=20, pady=10)
-        self.quantity_entry = tk.Spinbox(
-            self,
-            width=50,
-            from_=0, to=999999,
-            bg=theme.THEME_ACCENT_FG,
-            font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
-        )
-        self.quantity_entry.grid(
+        self.price_entry.grid(
             row=4, column=1, padx=4, pady=4
         )
+
+        # Quantity
+        ctk.CTkLabel(self, text="Quantity").grid(
+            row=5, column=0, sticky="w", padx=20, pady=10
+        )
+
+        self.quantity_entry = tk.Spinbox(
+            self, width=50, from_=0, to=999999,
+            bg=theme.THEME_ACCENT_FG,
+            font=ctk.CTkFont(
+                family="Helvetica",
+                size=theme.THEME_FONT_SIZE,
+                weight="bold"
+            )
+        )
+        self.quantity_entry.grid(
+            row=5, column=1, padx=4, pady=4
+        )
         
-        # autofill
-        self.product_id.bind("<Return>", self.auto_fill)
-        self.product_id.bind("<FocusOut>", self.auto_fill)
+        self.entries.update({"id":self.product_id, "price":self.price_entry, "quantity":self.quantity_entry})
 
-        self.entries.update({
-            "id": self.product_id,
-            "price": self.price_entry,
-            "quantity": self.quantity_entry
-        })
-
-
-        self.button_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.button_frame.grid(row=5, column=0, columnspan=2, pady=20)
+        self.button_frame = ctk.CTkFrame(
+            self, fg_color="transparent"
+        )
+        self.button_frame.grid(
+            row=6, column=0, columnspan=2,
+            pady=20
+        )
 
         self.preview_button = ctk.CTkButton(
             self.button_frame,
@@ -389,9 +416,10 @@ class UpdateForm(ctk.CTkFrame):
 
         self.status = ctk.CTkLabel(self, text="")
         self.status.grid(
-            row=6, column=0, columnspan=2,
+            row=7, column=0, columnspan=2,
             pady=10
         )
+
     def load_product(self, event=None):
         self.price_entry.delete(0, "end")
         self.quantity_entry.delete(0, "end")
@@ -449,25 +477,6 @@ class UpdateForm(ctk.CTkFrame):
             if cursor is not None:
                 cursor.close()
 
-    def auto_fill(self, event=None):
-        record, status = get_drug(self.db, self.product_id.get().strip())
-        if not record:
-            self.status.configure(text="Record not found")
-            return
-        else:
-            _, _, _, price, quantity, _, product_status = record
-            
-        self.price_entry.delete(0, "end")
-        self.price_entry.insert(0, str(price))
-        
-        self.quantity_entry.delete(0, "end")
-        self.quantity_entry.insert(0, str(quantity))
-        
-        if (product_status):
-            self.availability_var.set("Available")
-        else:
-            self.availability_var.set("Not Available")
-
     #NOTE: add sql functions to add records here
     def update_record(self):
         if self.db is None or not self.db.is_connected():
@@ -497,5 +506,5 @@ class UpdateForm(ctk.CTkFrame):
     def clear(self):
         for entry in self.entries.values():
             entry.delete(0, "end")
-        self.availability_var.set("Available")
+
         self.status.configure(text="")

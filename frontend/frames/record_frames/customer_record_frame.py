@@ -591,10 +591,3 @@ class update_tab(ctk.CTkFrame):
         super().__init__(master, **kwargs)
         self.db = db
         UpdateForm(self, db=self.db).pack(fill="both", expand=True, padx=10, pady=10)
-
-        UpdateForm(self).pack(
-            fill="both",
-            expand=True,
-            padx=10,
-            pady=10
-        )
