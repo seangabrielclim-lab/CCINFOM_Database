@@ -1,14 +1,14 @@
 from backend.query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 import mysql.connector
 
-def add_transaction(db, transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code):
+def add_transaction(db, product_code, customer_code, quantity_sold, date_sold, shipping_code, order_destination):
     cursor = db.cursor()
 
     query = """
-        INSERT INTO sales_record(transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code)
+        INSERT INTO sales_record(product_code, customer_code, quantity_sold, date_sold, shipping_code, order_destination)
         VALUES(%s, %s, %s, %s, %s, %s)
     """
-    values = [transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code]
+    values = [product_code, customer_code, quantity_sold, date_sold, shipping_code, order_destination]
 
     try:
         cursor.execute(query, values)

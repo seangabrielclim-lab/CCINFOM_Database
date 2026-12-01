@@ -6,7 +6,7 @@ from backend.resupply import delete_resupply, add_resupply, update_resupply, get
 
 
 class RecordForm(ctk.CTkFrame):
-    def __init__(self, master, db=None, form_title="Sample Record Form", **kwargs):
+    def __init__(self, master, db, form_title="Sample Record Form", **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
         self.entries = {}
@@ -25,23 +25,19 @@ class RecordForm(ctk.CTkFrame):
             sticky="w", padx=20, pady=20
         )
 
-        ctk.CTkLabel(self, text="Supply Code").grid(row=1, column=0, sticky="w", padx=20, pady=10)
-        self.supply_code = ctk.CTkEntry(self, height=35)
-        self.supply_code.grid(row=1, column=1, sticky="ew", padx=20, pady=10)
-
-        ctk.CTkLabel(self, text="Product Code").grid(row=2, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Product Code").grid(row=1, column=0, sticky="w", padx=20, pady=10)
         self.product_code = ctk.CTkEntry(self, height=35)
-        self.product_code.grid(row=2, column=1, sticky="ew", padx=20, pady=10)
+        self.product_code.grid(row=1, column=1, sticky="ew", padx=20, pady=10)
 
-        ctk.CTkLabel(self, text="Shipping Code").grid(row=3, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Shipping Code").grid(row=2, column=0, sticky="w", padx=20, pady=10)
         self.shipping_code = ctk.CTkEntry(self, height=35)
-        self.shipping_code.grid(row=3, column=1, sticky="ew", padx=20, pady=10)
+        self.shipping_code.grid(row=2, column=1, sticky="ew", padx=20, pady=10)
 
-        ctk.CTkLabel(self, text="Resupply ID").grid(row=4, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Resupply ID").grid(row=3, column=0, sticky="w", padx=20, pady=10)
         self.resupply_id = ctk.CTkEntry(self, height=35)
-        self.resupply_id.grid(row=4, column=1, sticky="ew", padx=20, pady=10)
+        self.resupply_id.grid(row=3, column=1, sticky="ew", padx=20, pady=10)
 
-        ctk.CTkLabel(self, text="Quantity").grid(row=5, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Quantity").grid(row=4, column=0, sticky="w", padx=20, pady=10)
         self.quantity_entry = tk.Spinbox(
             self,
             width=50,
@@ -49,9 +45,9 @@ class RecordForm(ctk.CTkFrame):
             bg=theme.THEME_ACCENT_FG,
             font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
         )
-        self.quantity_entry.grid(row=5, column=1, padx=4, pady=4)
+        self.quantity_entry.grid(row=4, column=1, padx=4, pady=4)
 
-        ctk.CTkLabel(self, text="Quantity Received").grid(row=6, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Quantity Received").grid(row=5, column=0, sticky="w", padx=20, pady=10)
         self.quantityReceived_entry = tk.Spinbox(
             self,
             width=50,
@@ -59,9 +55,9 @@ class RecordForm(ctk.CTkFrame):
             bg=theme.THEME_ACCENT_FG,
             font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
         )
-        self.quantityReceived_entry.grid(row=6, column=1, padx=4, pady=4)
+        self.quantityReceived_entry.grid(row=5, column=1, padx=4, pady=4)
 
-        ctk.CTkLabel(self, text="Resupply Status").grid(row=7, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Resupply Status").grid(row=6, column=0, sticky="w", padx=20, pady=10)
         self.status_var = ctk.StringVar(value="complete")
         self.status_menu = ctk.CTkOptionMenu(
             self,
@@ -71,22 +67,21 @@ class RecordForm(ctk.CTkFrame):
             text_color=theme.THEME_ACCENT_FG,
             height=28
         )
-        self.status_menu.grid(row=7, column=1, sticky="ew", padx=20, pady=10)
+        self.status_menu.grid(row=6, column=1, sticky="ew", padx=20, pady=10)
 
-        ctk.CTkLabel(self, text="Date Received").grid(row=8, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Date Received").grid(row=7, column=0, sticky="w", padx=20, pady=10)
         self.date_entry = DateEntry(self, date_pattern="yyyy-mm-dd")
-        self.date_entry.grid(row=8, column=1, sticky="w", padx=4, pady=4)
+        self.date_entry.grid(row=7, column=1, sticky="w", padx=4, pady=4)
         self.date_entry.bind("<Unmap>", lambda
             _e: self.date_entry.drop_down() if self.date_entry._top_cal.winfo_ismapped() else None)
 
-        ctk.CTkLabel(self, text="Recent Date Received").grid(row=9, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Recent Date Received").grid(row=8, column=0, sticky="w", padx=20, pady=10)
         self.recentdate_entry = DateEntry(self, date_pattern="yyyy-mm-dd")
-        self.recentdate_entry.grid(row=9, column=1, sticky="w", padx=4, pady=4)
+        self.recentdate_entry.grid(row=8, column=1, sticky="w", padx=4, pady=4)
         self.recentdate_entry.bind("<Unmap>", lambda
             _e: self.recentdate_entry.drop_down() if self.recentdate_entry._top_cal.winfo_ismapped() else None)           
 
         self.entries.update({
-            "supply code": self.supply_code,
             "product code": self.product_code,
             "shipping code": self.shipping_code,
             "resupply id": self.resupply_id,
@@ -95,7 +90,7 @@ class RecordForm(ctk.CTkFrame):
         })
 
         self.button_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.button_frame.grid(row=10, column=0, columnspan=2, pady=20)
+        self.button_frame.grid(row=9, column=0, columnspan=2, pady=20)
 
         self.preview_button = ctk.CTkButton(
             self.button_frame,
@@ -113,7 +108,7 @@ class RecordForm(ctk.CTkFrame):
         self.clear_button.pack(side="left", padx=5)
 
         self.status_label = ctk.CTkLabel(self, text="")
-        self.status_label.grid(row=11, column=0, columnspan=2, pady=10)
+        self.status_label.grid(row=10, column=0, columnspan=2, pady=10)
 
     def add_record(self):
         if any(not entry.get().strip() for entry in self.entries.values()):
@@ -123,8 +118,7 @@ class RecordForm(ctk.CTkFrame):
         if self.db is None:
             self.status_label.configure(text="Database connection is not configured.", text_color="#e77474")
             return
-
-        supply_code = self.supply_code.get().strip()
+        
         p_code = self.product_code.get().strip()
         s_code = self.shipping_code.get().strip()
         r_id = self.resupply_id.get().strip()
@@ -141,7 +135,6 @@ class RecordForm(ctk.CTkFrame):
 
         if add_resupply(
             self.db,
-            supply_code,
             p_code,
             qty,
             d_received,
@@ -151,7 +144,7 @@ class RecordForm(ctk.CTkFrame):
             status_val,
             r_id,
         ):
-            self.status_label.configure(text=f"Resupply '{supply_code}' added successfully.", text_color="#66a369")
+            self.status_label.configure(text=f"Resupply record added successfully.", text_color="#66a369")
         else:
             self.status_label.configure(text="Failed to add resupply record.", text_color="#e77474")
 
@@ -166,7 +159,7 @@ class RecordForm(ctk.CTkFrame):
 
 
 class DeleteRecord(ctk.CTkFrame):
-    def __init__(self, master, db=None, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
 
@@ -266,7 +259,7 @@ class confirmation:
 
 
 class UpdateForm(ctk.CTkFrame):
-    def __init__(self, master, db=None, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
         self.entries = {}

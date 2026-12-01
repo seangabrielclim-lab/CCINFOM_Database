@@ -45,6 +45,7 @@ create table sales_record(
     order_destination VARCHAR(100) NOT NULL
 );
 
+
 CREATE TABLE transportation_record (
     shipping_code INT AUTO_INCREMENT PRIMARY KEY,
     delivery_company_name VARCHAR(150) NOT NULL,
@@ -78,7 +79,8 @@ ADD UNIQUE INDEX idx_transaction_code (transaction_code);
 
 ALTER TABLE transportation_record 
 ADD CONSTRAINT fk_transport_transaction
-FOREIGN KEY (transaction_code) REFERENCES sales_record(transaction_code);
+FOREIGN KEY (transaction_code) REFERENCES sales_record(transaction_code)
+ON DELETE CASCADE;
 
 create table resupply_record(
 	supply_code INT AUTO_INCREMENT PRIMARY KEY,
@@ -95,6 +97,12 @@ create table resupply_record(
     
 );
 
+ALTER TABLE resupply_record
+ADD CONSTRAINT fk_resupply_product
+FOREIGN KEY (product_code)
+REFERENCES drugs_record(product_code)
+ON DELETE CASCADE;
+
 INSERT INTO drugs_record
   (product_name, product_category, product_price, quantity_in_stock, minimum_stock_level)
 VALUES
@@ -108,10 +116,6 @@ VALUES
   ('hyoscine n butyl bromide', 'legal', 114.00, 150, 150),
   ('lactase', 'legal', 298.00, 100, 100),
   ('amlodipine', 'legal', 41.00, 700, 700);
-
-ALTER TABLE sales_record 
-ADD CONSTRAINT shipping_code
-FOREIGN KEY(shipping_code) REFERENCES transportation_record(shipping_code);
 
 -- ============================================================
 -- SEED DATA

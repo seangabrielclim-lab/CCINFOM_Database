@@ -16,7 +16,7 @@ THEME_FONT_SIZE = themes.THEME_FONT_SIZE
 
 # main frame
 class sales_record_frame(ctk.CTkFrame):
-    def __init__(self, master, db=None, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(master, fg_color=THEME_BG, **kwargs)
         self.db = db
         

@@ -5,7 +5,7 @@ from frontend import THEMES as theme
 from backend.customers import add_customer, del_customer, update_customer, get_customer
 
 class RecordForm(ctk.CTkFrame):
-    def __init__(self, master, db = None, form_title="Sample Record Form", **kwargs):
+    def __init__(self, master, db, form_title="Sample Record Form", **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
         self.entries = {}
@@ -108,8 +108,18 @@ class RecordForm(ctk.CTkFrame):
         customer_name = self.customer_name.get().strip()
         contact_info = self.customer_contact.get().strip()
         address = self.customer_address.get().strip()
+        type = self.customer_type.get().strip()
+        try:
+            age = int(self.age_entry.get())
+        except ValueError:
+            self.status.configure(
+                text="Age must be an integer.",
+                text_color="#e77474"
+            )
+            return
+        
 
-        if add_customer(self.db, customer_name, contact_info, address):
+        if add_customer(self.db, customer_name, contact_info, address, type, age):
             self.status.configure(
                 text=f"Customer '{customer_name}' added successfully.",
                 text_color="#66a369"
@@ -131,7 +141,7 @@ class RecordForm(ctk.CTkFrame):
      
 # Delete record
 class DeleteRecord(ctk.CTkFrame):
-    def __init__(self, master, db=None, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
 
@@ -243,7 +253,7 @@ class confirmation:
         self.root.destroy()
         
 class UpdateForm(ctk.CTkFrame):
-    def __init__(self, master, db=None, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
         self.entries = {}
@@ -374,8 +384,19 @@ class UpdateForm(ctk.CTkFrame):
         customer_name = self.customer_name.get().strip()
         contact_info = self.customer_contact.get().strip()
         address = self.customer_address.get().strip()
+        
+        try:
+            age = int(self.age_entry.get())
+        except ValueError:
+            self.status.configure(
+                text="Age must be an integer.",
+                text_color="#e77474"
+            )
+            return
+        
+        type = self.customer_type.get().strip()
 
-        if update_customer(self.db, customer_id, customer_name, contact_info, address):
+        if update_customer(self.db, customer_id, customer_name, contact_info, address, age, type):
             self.status.configure(
                 text=f"Customer '{customer_id}' updated successfully.",
                 text_color="#66a369"

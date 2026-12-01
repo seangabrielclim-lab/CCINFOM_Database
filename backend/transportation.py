@@ -1,7 +1,7 @@
 import mysql.connector
 from backend.query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 
-def add_transpo_record(db, shipping_code, transportation_method,
+def add_transpo_record(db, transportation_method,
     delivery_company, transported_quantity, origin_country,
     origin_city, destination_country, destination_city,
     dispatch_date, expected_delivery_date, actual_delivery_date,
@@ -11,18 +11,18 @@ def add_transpo_record(db, shipping_code, transportation_method,
     cursor = db.cursor()
 
     query = """
-        INSERT INTO transportation_record (shipping_code, transportation_method,
+        INSERT INTO transportation_record (transportation_method,
             delivery_company_name, transported_quantity,
             origin_country, origin_city,
             destination_country, destination_city,
             dispatch_date, expected_delivery_date,
             actual_delivery_date, delivery_status,
             shipping_cost, delivery_type, transaction_code)
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
     """
 
     values = [
-        shipping_code, transportation_method,
+        transportation_method,
         delivery_company, transported_quantity,
         origin_country, origin_city,
         destination_country, destination_city,

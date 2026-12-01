@@ -1,14 +1,14 @@
 from backend.query_status import STATUS_ERROR, STATUS_EMPTY, STATUS_NOT_EMPTY
 import mysql.connector
 
-def add_customer(db, customer_name, contact_info, address):
+def add_customer(db, customer_name, contact_info, address, type, age):
     cursor = db.cursor()
 
     query = """
-        INSERT INTO customers(customer_name, contact_info, address)
-        VALUES(%s, %s, %s, %s)
+        INSERT INTO customers(customer_name, contact_number, country, customer_type, age)
+        VALUES(%s, %s, %s, %s, %s)
     """
-    values = [customer_name, contact_info, address]
+    values = [customer_name, contact_info, address, type, age]
 
     try:
         cursor.execute(query, values)
@@ -46,16 +46,16 @@ def del_customer(db, customer_id):
         cursor.close()
 
 
-def update_customer(db, customer_id, customer_name, contact_info, address):
+def update_customer(db, customer_id, customer_name, contact_info, address, age, type):
     success = False
     cursor = db.cursor()
 
     query = """
         UPDATE customers
-        SET customer_name = %s, contact_info = %s, address = %s
+        SET customer_name = %s, contact_number = %s, country = %s, age = %s, customer_type = %s
         WHERE customer_code = %s
     """
-    values = [customer_name, contact_info, address, customer_id]
+    values = [customer_name, contact_info, address, age, type, customer_id]
 
     try:
         cursor.execute(query, values)

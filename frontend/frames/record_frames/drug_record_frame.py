@@ -15,7 +15,7 @@ from frontend.frames.record_forms.drug_record_form import (
 THEME_BG = themes.THEME_BG
 
 class drug_record_frame(ctk.CTkFrame):
-    def __init__(self, master, db=None, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(
             master,
             fg_color=THEME_BG,

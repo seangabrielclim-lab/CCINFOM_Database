@@ -5,7 +5,7 @@ from frontend import THEMES as theme
 from backend.transportation import add_transpo_record, update_transpo, del_transpo, get_transportation
 
 class RecordForm(ctk.CTkFrame):
-    def __init__(self, master, db=None, form_title="Sample Record Form", **kwargs):
+    def __init__(self, master, db, form_title="Sample Record Form", **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
         self.entries = {}
@@ -24,16 +24,12 @@ class RecordForm(ctk.CTkFrame):
             sticky="w", padx=20, pady=20
         )
 
-        ctk.CTkLabel(self, text="Shipping ID").grid(row=1, column=0, sticky="w", padx=20, pady=10)
-        self.shipping_code = ctk.CTkEntry(self, height=35)
-        self.shipping_code.grid(row=1, column=1, sticky="ew", padx=20, pady=10)
-
-        ctk.CTkLabel(self, text="Delivery Company").grid(row=2, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Delivery Company").grid(row=1, column=0, sticky="w", padx=20, pady=10)
         self.company = ctk.CTkEntry(self, height=35)
-        self.company.grid(row=2, column=1, sticky="ew", padx=20, pady=10)
+        self.company.grid(row=1, column=1, sticky="ew", padx=20, pady=10)
 
         src_frame = ctk.CTkFrame(self, fg_color="transparent")
-        src_frame.grid(row=3, column=0, columnspan=2, sticky="ew", padx=20, pady=10)
+        src_frame.grid(row=2, column=0, columnspan=2, sticky="ew", padx=20, pady=10)
         src_frame.columnconfigure((0, 1), weight=1)
 
         ctk.CTkLabel(src_frame, text="Source Country").grid(row=0, column=0, sticky="w", padx=(0, 10), pady=(0, 4))
@@ -45,7 +41,7 @@ class RecordForm(ctk.CTkFrame):
         self.srcCity.grid(row=1, column=1, sticky="ew", padx=(10, 0))
 
         dest_frame = ctk.CTkFrame(self, fg_color="transparent")
-        dest_frame.grid(row=4, column=0, columnspan=2, sticky="ew", padx=20, pady=10)
+        dest_frame.grid(row=3, column=0, columnspan=2, sticky="ew", padx=20, pady=10)
         dest_frame.columnconfigure((0, 1), weight=1)
 
         ctk.CTkLabel(dest_frame, text="Destination Country").grid(row=0, column=0, sticky="w", padx=(0, 10), pady=(0, 4))
@@ -56,12 +52,12 @@ class RecordForm(ctk.CTkFrame):
         self.destCity = ctk.CTkEntry(dest_frame, height=35)
         self.destCity.grid(row=1, column=1, sticky="ew", padx=(10, 0))
 
-        ctk.CTkLabel(self, text="Transaction ID").grid(row=5, column=0, sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Transaction ID").grid(row=4, column=0, sticky="w", padx=20, pady=10)
         self.transaction_code = ctk.CTkEntry(self, height=35)
-        self.transaction_code.grid(row=5, column=1, sticky="ew", padx=20, pady=10)
+        self.transaction_code.grid(row=4, column=1, sticky="ew", padx=20, pady=10)
 
         qty_cost_frame = ctk.CTkFrame(self, fg_color="transparent")
-        qty_cost_frame.grid(row=6, column=0, columnspan=2, sticky="ew", padx=20, pady=10)
+        qty_cost_frame.grid(row=5, column=0, columnspan=2, sticky="ew", padx=20, pady=10)
         qty_cost_frame.columnconfigure((0, 1), weight=1)
 
         ctk.CTkLabel(qty_cost_frame, text="Transported Quantity").grid(row=0, column=0, sticky="w", padx=(0, 10), pady=(0, 4))
@@ -79,7 +75,7 @@ class RecordForm(ctk.CTkFrame):
         self.shipping_cost_entry.grid(row=1, column=1, sticky="ew", padx=(10, 0))
 
         dropdown_frame = ctk.CTkFrame(self, fg_color="transparent")
-        dropdown_frame.grid(row=7, column=0, columnspan=2, sticky="ew", padx=20, pady=10)
+        dropdown_frame.grid(row=6, column=0, columnspan=2, sticky="ew", padx=20, pady=10)
         dropdown_frame.columnconfigure((0, 1, 2), weight=1)
 
         ctk.CTkLabel(dropdown_frame, text="Transportation Method").grid(row=0, column=0, sticky="w", padx=(0, 10), pady=(0, 4))
@@ -119,7 +115,7 @@ class RecordForm(ctk.CTkFrame):
         self.delivery_status.grid(row=1, column=2, sticky="ew", padx=(10, 0))
 
         date_frame = ctk.CTkFrame(self, fg_color="transparent")
-        date_frame.grid(row=8, column=0, columnspan=2, sticky="ew", padx=20, pady=10)
+        date_frame.grid(row=7, column=0, columnspan=2, sticky="ew", padx=20, pady=10)
         date_frame.columnconfigure((0, 1, 2), weight=1)
 
         ctk.CTkLabel(date_frame, text="Dispatch Date").grid(row=0, column=0, sticky="w", padx=(0, 10), pady=(0, 4))
@@ -138,7 +134,6 @@ class RecordForm(ctk.CTkFrame):
         self.actual_date.bind("<Unmap>", lambda _e: self.actual_date.drop_down() if self.actual_date._top_cal.winfo_ismapped() else None)
 
         self.entries.update({
-            "shipping code": self.shipping_code,
             "company": self.company,
             "source country": self.srcCountry,
             "source city": self.srcCity,
@@ -149,7 +144,7 @@ class RecordForm(ctk.CTkFrame):
         })
 
         self.button_frame = ctk.CTkFrame(self, fg_color="transparent")
-        self.button_frame.grid(row=9, column=0, columnspan=2, pady=20)
+        self.button_frame.grid(row=8, column=0, columnspan=2, pady=20)
 
         self.preview_button = ctk.CTkButton(
             self.button_frame,
@@ -167,7 +162,7 @@ class RecordForm(ctk.CTkFrame):
         self.clear_button.pack(side="left", padx=5)
 
         self.status = ctk.CTkLabel(self, text="")
-        self.status.grid(row=10, column=0, columnspan=2, pady=10)
+        self.status.grid(row=9, column=0, columnspan=2, pady=10)
 
     def add_record(self):
         if any(not entry.get().strip() for entry in self.entries.values()):
@@ -184,7 +179,6 @@ class RecordForm(ctk.CTkFrame):
             )
             return
 
-        shipping_code = self.shipping_code.get().strip()
         transportation_method = self.method_var.get().strip()
         delivery_company = self.company.get().strip()
         origin_country = self.srcCountry.get().strip()
@@ -217,7 +211,6 @@ class RecordForm(ctk.CTkFrame):
 
         if add_transpo_record(
             self.db,
-            shipping_code,
             transportation_method,
             delivery_company,
             transported_quantity,
@@ -234,7 +227,7 @@ class RecordForm(ctk.CTkFrame):
             transaction_code,
         ):
             self.status.configure(
-                text=f"Shipment '{shipping_code}' added successfully.",
+                text=f"Shipment added successfully.",
                 text_color="#66a369"
             )
         else:
@@ -257,7 +250,7 @@ class RecordForm(ctk.CTkFrame):
 
 
 class DeleteRecord(ctk.CTkFrame):
-    def __init__(self, master, db=None, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
 
@@ -297,13 +290,20 @@ class DeleteRecord(ctk.CTkFrame):
                 text_color="#e77474"
             )
             return
-        confirmation(self, record_id, on_confirm=self.delete_record)
+        confirmation(self, record_id, on_confirm=self.delete_record(record_id))
 
     def delete_record(self, record_id):
-        self.status.configure(
-            text="Delete operation is not yet implemented in backend.",
-            text_color="#e77474"
-        )
+        
+        if del_transpo(self.db, record_id):
+            self.status.configure(
+                text="Deleted record successfully",
+                text_color="#5be970"
+            )
+        else:
+            self.status.configure(
+                text="Delete unsuccessful",
+                text_color="#e77474"
+            )
 
 
 class confirmation:
@@ -357,7 +357,7 @@ class confirmation:
 
 
 class UpdateForm(ctk.CTkFrame):
-    def __init__(self, master, db=None, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
         self.entries = {}

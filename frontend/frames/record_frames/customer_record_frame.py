@@ -47,6 +47,7 @@ class customer_record_frame(ctk.CTkFrame):
 
         add_tab(
             tab_add,
+            self.db,
             fg_color=THEME_BG
         ).grid(row=0, column=0, sticky="nsew")
 
@@ -68,6 +69,7 @@ class customer_record_frame(ctk.CTkFrame):
 
         delete_tab(
             tab_delete,
+            self.db,
             fg_color=THEME_BG
         ).grid(row=0, column=0, sticky="nsew")
 
@@ -554,11 +556,13 @@ class filter_tab(ctk.CTkFrame):
 
 # Add record tab
 class add_tab(ctk.CTkFrame):
-    def __init__(self, master, db=None, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(master, **kwargs)
+        self.db = db
 
         self.add_form = RecordForm(
             self,
+            self.db,
             form_title="Add Record"
         )
 
@@ -573,10 +577,10 @@ class add_tab(ctk.CTkFrame):
 # Delete record tab
 class delete_tab(ctk.CTkFrame):
 
-    def __init__(self, master, **kwargs):
+    def __init__(self, master, db, **kwargs):
         super().__init__(master, **kwargs)
 
-        DeleteRecord(self).pack(
+        DeleteRecord(self, db).pack(
             fill="both",
             expand=True,
             padx=10,
@@ -590,4 +594,4 @@ class update_tab(ctk.CTkFrame):
     def __init__(self, master, db, **kwargs):
         super().__init__(master, **kwargs)
         self.db = db
-        UpdateForm(self, db=self.db).pack(fill="both", expand=True, padx=10, pady=10)
+        UpdateForm(self, self.db).pack(fill="both", expand=True, padx=10, pady=10)

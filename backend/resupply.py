@@ -1,14 +1,14 @@
 from backend.query_status import STATUS_EMPTY, STATUS_ERROR, STATUS_NOT_EMPTY
 import mysql.connector
 
-def add_resupply(db, supply_code, product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id):
+def add_resupply(db, product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id):
     cursor = db.cursor()
 
     query = """
-        INSERT INTO resupply_record(supply_code, product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id)
-        VALUES(%s, %s, %s, %s, %s, %s, %s, %s, %s)
+        INSERT INTO resupply_record(product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id)
+        VALUES(%s, %s, %s, %s, %s, %s, %s, %s)
     """
-    values = [supply_code, product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id]
+    values = [product_code, quantity, date_received, recent_date_received, quantity_received, shipping_code, resupply_status, resupply_id]
 
     try:
         cursor.execute(query, values)
