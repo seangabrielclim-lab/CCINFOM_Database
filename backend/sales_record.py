@@ -82,7 +82,7 @@ def get_transaction(db, transaction_code):
     values = [transaction_code]
     try:
         cursor.execute(query, values)
-        resupply = cursor.fetchone()
+        resupply = cursor.fetchall()
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY
@@ -102,7 +102,7 @@ def get_shipping(db, shipping_code):
     values = [shipping_code]
     try:
         cursor.execute(query, values)
-        resupply = cursor.fetchone()
+        resupply = cursor.fetchall()
         if resupply:
             return resupply, STATUS_NOT_EMPTY
         return resupply, STATUS_EMPTY

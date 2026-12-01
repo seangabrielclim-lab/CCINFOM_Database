@@ -155,7 +155,7 @@ class filter_tab(ctk.CTkFrame):
         ).grid(row=0, column=0, sticky="", padx=4, pady=4)
         
         # table
-        self.table = RecordTable(self, "Sales Record")
+        self.table = RecordTable(self, "Customer Record")
         self.table.grid(row=2, column=0, sticky="nsew", padx=4, pady=4)
 
         # creates subframes. Will be shown depending on choice

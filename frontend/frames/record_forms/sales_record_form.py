@@ -351,7 +351,7 @@ class UpdateForm(ctk.CTkFrame):
             self.status_label.configure(text="Record not found")
             return
         else:
-            _, product, customer, quantity, date, shipping, orderStatus, destination = record
+            _, product, customer, quantity, date, shipping, orderStatus, destination = record[0]
             
         self.product_code.delete(0, "end")
         self.product_code.insert(0, str(product))

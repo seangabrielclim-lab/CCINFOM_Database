@@ -94,7 +94,7 @@ class RecordForm(ctk.CTkFrame):
         self.delivery_type_var = ctk.StringVar(value="resupply")
         self.delivery_type = ctk.CTkOptionMenu(
             dropdown_frame,
-            values=["resupply", "regular order"],
+            values=["resupply", "order"],
             variable=self.delivery_type_var,
             fg_color=theme.THEME_ACCENT,
             text_color=theme.THEME_ACCENT_FG,
@@ -443,7 +443,7 @@ class UpdateForm(ctk.CTkFrame):
             self.status.configure(text="Record not found")
             return
         else:
-            _, _, _, quantity, _, _, _,_,_,_, date, delstatus,_,_,_ = record
+            _, _, _, quantity,_,_,_,_,_,_, date, delstatus,_,_,_ = record[0]
             
         self.transported_quantity.delete(0, "end")
         self.transported_quantity.insert(0, str(quantity))

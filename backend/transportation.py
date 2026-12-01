@@ -97,7 +97,7 @@ def get_transportation(db, shipping_code):
 
     try:
         cursor.execute(query, values)
-        record = cursor.fetchone()
+        record = cursor.fetchall()
         if record:
             return record, STATUS_NOT_EMPTY
         return record, STATUS_EMPTY

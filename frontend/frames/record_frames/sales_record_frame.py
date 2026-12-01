@@ -476,7 +476,7 @@ class filter_tab(ctk.CTkFrame):
         if self.db is None:
             return
         transaction_code = self.transaction_entry.get().strip()
-        records, status = get_shipping(self.db, transaction_code)
+        records, status = get_transaction(self.db, transaction_code)
         self.table.propagate_values(records)
 
 # add record tab

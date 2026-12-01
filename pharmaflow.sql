@@ -279,7 +279,8 @@ VALUES
     ('lactase', 'Digestive Enzyme'),
     ('amlodipine', 'Calcium Channel Blocker'),
     ('cetirizine', 'Antihistamine'),
-    ('vitamin d', 'Vitamin');
+    ('vitamin d', 'Vitamin'),
+    ('growee', 'Vitamin');
 
 -- Set therapeutic categories for the seeded drug records.
 UPDATE drugs_record
