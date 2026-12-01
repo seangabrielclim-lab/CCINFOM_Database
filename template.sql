@@ -20,7 +20,7 @@ create table drugs_record(
     CHECK(minimum_stock_level >= 0)
 );    
 
-create table customers_record(
+create table customers(
 	customer_code INT AUTO_INCREMENT PRIMARY KEY,
     customer_name VARCHAR(150) NOT NULL,
     contact_number VARCHAR(20),
@@ -36,7 +36,7 @@ create table sales_record(
     PRIMARY KEY (transaction_code, product_code),
     FOREIGN KEY (product_code) REFERENCES drugs_record(product_code),
     customer_code INT,
-    FOREIGN KEY (customer_code) REFERENCES customers_record(customer_code),
+    FOREIGN KEY (customer_code) REFERENCES customers(customer_code),
     quantity_sold INT DEFAULT 0,
     date_sold DATE NOT NULL,
     shipping_code INT,
@@ -121,7 +121,7 @@ FOREIGN KEY(shipping_code) REFERENCES transportation_record(shipping_code);
 -- ============================================================
 
 -- customers (codes 1-10)
-INSERT INTO customers_record
+INSERT INTO customers
   (customer_name, contact_number, customer_type, registration_date, country, age)
 VALUES
   ('optimus prime',    '0917-482-6305', 'legal',   '2000-02-15', 'America',  40),
@@ -199,5 +199,45 @@ VALUES
   (8,  150, '2026-06-09', '2026-06-09', 150,  8, 'complete',   1008),
   (9,  200, NULL,         NULL,           0,  9, 'locked',     1009),
   (10, 700, '2026-08-15', '2026-08-15', 700, 10, 'complete',   1010);
+
+CREATE TABLE IF NOT EXISTS approved_products (
+    approval_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_name VARCHAR(100) NOT NULL UNIQUE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    therapeutic_category VARCHAR(100)
+        NOT NULL DEFAULT 'Unclassified'
+);
+
+INSERT IGNORE INTO approved_products
+    (product_name, therapeutic_category)
+VALUES
+    ('paracetamol', 'Analgesic'),
+    ('warfarin', 'Anticoagulant'),
+    ('fexofenadine', 'Antihistamine'),
+    ('etoricoxib', 'NSAID'),
+    ('epinephrine', 'Adrenergic Agonist'),
+    ('2,4-dichlorobenzyl alcohol', 'Antiseptic'),
+    ('ibuprofen', 'NSAID'),
+    ('hyoscine n butyl bromide', 'Antispasmodic'),
+    ('lactase', 'Digestive Enzyme'),
+    ('amlodipine', 'Calcium Channel Blocker'),
+    ('cetirizine', 'Antihistamine'),
+    ('vitamin d', 'Vitamin');
+
+UPDATE drugs_record
+SET therapeutic_category = CASE LOWER(product_name)
+    WHEN 'paracetamol' THEN 'Analgesic'
+    WHEN 'warfarin' THEN 'Anticoagulant'
+    WHEN 'fexofenadine' THEN 'Antihistamine'
+    WHEN 'etoricoxib' THEN 'NSAID'
+    WHEN 'epinephrine' THEN 'Adrenergic Agonist'
+    WHEN '2,4-dichlorobenzyl alcohol' THEN 'Antiseptic'
+    WHEN 'ibuprofen' THEN 'NSAID'
+    WHEN 'hyoscine n butyl bromide' THEN 'Antispasmodic'
+    WHEN 'lactase' THEN 'Digestive Enzyme'
+    WHEN 'amlodipine' THEN 'Calcium Channel Blocker'
+    ELSE therapeutic_category
+END
+WHERE product_category = 'legal';
 
 SHOW TABLES;
