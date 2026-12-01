@@ -22,17 +22,17 @@ def add_transaction(db, product_code, customer_code, quantity_sold, date_sold, s
         cursor.close()
 
 
-def update_transaction(db, transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code):
+def update_transaction(db, transaction_code, product_code, customer_code, quantity_sold, date_sold, shipping_code, status):
     success = False
     cursor = db.cursor()
 
     query = """
         UPDATE sales_record
-        SET product_code = %s, customer_code = %s, quantity_sold = %s, date_sold = %s, shipping_code = %s
+        SET product_code = %s, customer_code = %s, quantity_sold = %s, date_sold = %s, shipping_code = %s, order_status = %s 
         WHERE transaction_code = %s
     """
 
-    values = [product_code, customer_code, quantity_sold, date_sold, shipping_code, transaction_code]
+    values = [product_code, customer_code, quantity_sold, date_sold, shipping_code, status, transaction_code]
 
     try:
         cursor.execute(query, values)

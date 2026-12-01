@@ -399,8 +399,9 @@ class UpdateForm(ctk.CTkFrame):
             return
 
         date_sold = self.date_entry.get_date().strftime("%Y-%m-%d")
+        status = self.status_menu.get().strip()
 
-        if update_transaction(self.db, t_id, p_code, c_code, qty, date_sold, s_code):
+        if update_transaction(self.db, t_id, p_code, c_code, qty, date_sold, s_code, status):
             self.status_label.configure(text=f"Transaction '{t_id}' updated successfully.", text_color="#66a369")
         else:
             self.status_label.configure(text=f"Failed to update transaction '{t_id}' (check if ID exists).",

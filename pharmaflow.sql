@@ -95,7 +95,11 @@ CREATE TABLE transportation_record (
     delivery_type ENUM('resupply', 'order') NOT NULL,
     transaction_code INT DEFAULT NULL,
 
-    UNIQUE KEY uq_transport_transaction (transaction_code)
+    UNIQUE KEY uq_transport_transaction (transaction_code),
+    CONSTRAINT fk_sales_transportation
+		FOREIGN KEY (transaction_code)
+		REFERENCES sales_record(transaction_code)
+		ON DELETE CASCADE
 );
 
 ALTER TABLE sales_record
