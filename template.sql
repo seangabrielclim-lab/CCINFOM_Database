@@ -6,6 +6,7 @@ create table drugs_record(
 	product_code INT AUTO_INCREMENT PRIMARY KEY,
     product_name VARCHAR(100) NOT NULL,
     product_category VARCHAR(100) NOT NULL,
+    therapeutic_category VARCHAR(100) NOT NULL DEFAULT 'Unclassified',
     product_price DECIMAL(10, 2) NOT NULL DEFAULT 0.00,
     quantity_in_stock INT NOT NULL DEFAULT 0,
     minimum_stock_level INT NOT NULL DEFAULT 5,
@@ -198,5 +199,45 @@ VALUES
   (8,  150, '2026-06-09', '2026-06-09', 150,  8, 'complete',   1008),
   (9,  200, NULL,         NULL,           0,  9, 'locked',     1009),
   (10, 700, '2026-08-15', '2026-08-15', 700, 10, 'complete',   1010);
+
+CREATE TABLE IF NOT EXISTS approved_products (
+    approval_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_name VARCHAR(100) NOT NULL UNIQUE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    therapeutic_category VARCHAR(100)
+        NOT NULL DEFAULT 'Unclassified'
+);
+
+INSERT IGNORE INTO approved_products
+    (product_name, therapeutic_category)
+VALUES
+    ('paracetamol', 'Analgesic'),
+    ('warfarin', 'Anticoagulant'),
+    ('fexofenadine', 'Antihistamine'),
+    ('etoricoxib', 'NSAID'),
+    ('epinephrine', 'Adrenergic Agonist'),
+    ('2,4-dichlorobenzyl alcohol', 'Antiseptic'),
+    ('ibuprofen', 'NSAID'),
+    ('hyoscine n butyl bromide', 'Antispasmodic'),
+    ('lactase', 'Digestive Enzyme'),
+    ('amlodipine', 'Calcium Channel Blocker'),
+    ('cetirizine', 'Antihistamine'),
+    ('vitamin d', 'Vitamin');
+
+UPDATE drugs_record
+SET therapeutic_category = CASE LOWER(product_name)
+    WHEN 'paracetamol' THEN 'Analgesic'
+    WHEN 'warfarin' THEN 'Anticoagulant'
+    WHEN 'fexofenadine' THEN 'Antihistamine'
+    WHEN 'etoricoxib' THEN 'NSAID'
+    WHEN 'epinephrine' THEN 'Adrenergic Agonist'
+    WHEN '2,4-dichlorobenzyl alcohol' THEN 'Antiseptic'
+    WHEN 'ibuprofen' THEN 'NSAID'
+    WHEN 'hyoscine n butyl bromide' THEN 'Antispasmodic'
+    WHEN 'lactase' THEN 'Digestive Enzyme'
+    WHEN 'amlodipine' THEN 'Calcium Channel Blocker'
+    ELSE therapeutic_category
+END
+WHERE product_category = 'legal';
 
 SHOW TABLES;

@@ -236,13 +236,10 @@ def generate_inventory_summary(db):
                quantity_in_stock
         FROM drugs_record
         WHERE product_category = 'legal'
-        AND LOWER(product_name) IN (
-            'paracetamol', 'warfarin',
-            'fexofenadine', 'etoricoxib',
-            'epinephrine', 'ibuprofen',
-            '2,4-dichlorobenzyl alcohol',
-            'hyoscine n butyl bromide',
-            'lactase', 'amlodipine'
+        AND LOWER(TRIM(product_name)) IN (
+            SELECT LOWER(TRIM(product_name))
+            FROM approved_products
+            WHERE is_active = TRUE
         )
         ORDER BY product_code
     """

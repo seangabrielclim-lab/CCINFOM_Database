@@ -4,7 +4,8 @@ import mysql.connector
 from tkinter import messagebox
 from frontend import THEMES as theme
 from decimal import Decimal, InvalidOperation
-from backend.drugs import update_drug, add_drug
+from backend.drugs import is_approved_product
+from backend.drugs import update_drug, add_drug, del_drug
 
 class RecordForm(ctk.CTkFrame):
     def __init__(self, master, form_title="Sample Record Form",
@@ -32,7 +33,7 @@ class RecordForm(ctk.CTkFrame):
         self.product_name=ctk.CTkEntry(self, height=35)
         self.product_name.grid(row=1, column=1,sticky="ew", padx=20, pady=10)
         
-        ctk.CTkLabel(self, text="Product Category").grid(row=2, column=0,sticky="w", padx=20, pady=10)
+        ctk.CTkLabel(self, text="Regulatory Classification").grid(row=2, column=0,sticky="w", padx=20, pady=10)
         self.product_category = ctk.CTkOptionMenu(
                     self, values=["legal", "illegal"], variable=ctk.StringVar(value="legal"),
                     fg_color=theme.THEME_ACCENT, text_color=theme.THEME_ACCENT_FG, height=28
@@ -108,15 +109,20 @@ class RecordForm(ctk.CTkFrame):
             return
         name = self.product_name.get().strip().lower()
         category = self.product_category.get()
-        approved = {
-            "paracetamol", "warfarin", "fexofenadine", "etoricoxib",
-            "epinephrine", "2,4-dichlorobenzyl alcohol", "ibuprofen",
-            "hyoscine n butyl bromide", "lactase", "amlodipine"
-        }
-        if category != "legal" or name not in approved:
-            self.status.configure(text="Product is not approved for live inventory.", text_color="#e77474")
-            messagebox.showerror("Error", "Product is not approved for live inventory.", parent=self.winfo_toplevel())
+        
+        if category != "legal" or not is_approved_product(self.db, name):
+            self.status.configure(
+                text="Product is not approved for live inventory.",
+                text_color="#e77474"
+            )
+            messagebox.showerror(
+                "Error",
+                "Product is not approved for live inventory.",
+                parent=self.winfo_toplevel()
+            )
             return
+        
+        
         try:
             price = Decimal(self.price_entry.get().strip())
             quantity = int(self.quantity_entry.get().strip())
@@ -228,11 +234,19 @@ class DeleteRecord(ctk.CTkFrame):
             return
         if messagebox.askyesno("Delete Confirmation", "Are you sure you want to delete this record?", parent=self.winfo_toplevel()):
             self.delete_record(id)
-        
-        
-    #NOTE: place delete sql function here
+
     def delete_record(self, id):
-        messagebox.showwarning("Delete Unavailable", "Deletion is not connected to the database yet. No record was deleted.", parent=self.winfo_toplevel())
+        if del_drug(self.db, int(id)):
+            self.id.delete(0, "end")
+            messagebox.showinfo(
+                "Success",
+                "Record deleted successfully."
+            )
+        else:
+            messagebox.showwarning(
+                "Delete Failed",
+                "Unable to delete this record."
+            )
 
 class confirmation:
     def __init__(self, master, id="", on_confirm=None):
@@ -304,32 +318,76 @@ class UpdateForm(ctk.CTkFrame):
             sticky="w", padx=20, pady=20
         )
         
-        ctk.CTkLabel(self, text="Product ID").grid(row=1, column=0,sticky="w", padx=20, pady=10)
-        self.product_id=ctk.CTkEntry(self, height=35)
-        self.product_id.grid(row=1, column=1,sticky="ew", padx=20, pady=10)
-        
-        ctk.CTkLabel(self, text="Product Availability").grid(row=2, column=0, sticky="w", padx=20, pady=10)
-        ctk.CTkLabel(self, text="Automatically calculated by database").grid(row=2, column=1, sticky="w", padx=20, pady=10)
-        
-        ctk.CTkLabel(self, text="Price").grid(row=3, column=0,sticky="w", padx=20, pady=10)
-        self.price_entry= tk.Spinbox(
-            self, 
-            width = 50,
-            from_=0, to=999999, 
-            bg = theme.THEME_ACCENT_FG,
-            font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
+        ctk.CTkLabel(self, text="Product ID").grid(
+            row=1, column=0, sticky="w", padx=20, pady=10
         )
-        self.price_entry.grid(row=3, column=1, padx=4, pady=4)
-        
-        ctk.CTkLabel(self, text="Quantity").grid(row=4, column=0,sticky="w", padx=20, pady=10)
-        self.quantity_entry= tk.Spinbox(
-            self, 
-            width = 50,
-            from_=0, to=999999, 
-            bg = theme.THEME_ACCENT_FG,
-            font=ctk.CTkFont(family="Helvetica", size=theme.THEME_FONT_SIZE, weight="bold")
+
+        self.product_id = ctk.CTkEntry(self, height=35)
+        self.product_id.grid(
+            row=1, column=1, sticky="ew", padx=20, pady=10
         )
-        self.quantity_entry.grid(row=4, column=1, padx=4, pady=4)
+
+        self.product_id.bind("<Return>", self.load_product)
+        self.product_id.bind("<FocusOut>", self.load_product)
+
+        # Product Name
+        ctk.CTkLabel(self, text="Product Name").grid(
+            row=2, column=0, sticky="w", padx=20, pady=10
+        )
+
+        self.product_details = ctk.CTkLabel(
+            self, text="—", anchor="w"
+        )
+        self.product_details.grid(
+            row=2, column=1, sticky="ew", padx=20, pady=10
+        )
+
+        # Product Availability
+        ctk.CTkLabel(self, text="Product Availability").grid(
+            row=3, column=0, sticky="w", padx=20, pady=10
+        )
+
+        ctk.CTkLabel(
+            self, text="Automatically calculated by database"
+        ).grid(
+            row=3, column=1, sticky="w", padx=20, pady=10
+        )
+
+        # Price
+        ctk.CTkLabel(self, text="Price").grid(
+            row=4, column=0, sticky="w", padx=20, pady=10
+        )
+
+        self.price_entry = tk.Spinbox(
+            self, width=50, from_=0, to=999999,
+            bg=theme.THEME_ACCENT_FG,
+            font=ctk.CTkFont(
+                family="Helvetica",
+                size=theme.THEME_FONT_SIZE,
+                weight="bold"
+            )
+        )
+        self.price_entry.grid(
+            row=4, column=1, padx=4, pady=4
+        )
+
+        # Quantity
+        ctk.CTkLabel(self, text="Quantity").grid(
+            row=5, column=0, sticky="w", padx=20, pady=10
+        )
+
+        self.quantity_entry = tk.Spinbox(
+            self, width=50, from_=0, to=999999,
+            bg=theme.THEME_ACCENT_FG,
+            font=ctk.CTkFont(
+                family="Helvetica",
+                size=theme.THEME_FONT_SIZE,
+                weight="bold"
+            )
+        )
+        self.quantity_entry.grid(
+            row=5, column=1, padx=4, pady=4
+        )
         
         self.entries.update({"id":self.product_id, "price":self.price_entry, "quantity":self.quantity_entry})
 
@@ -337,7 +395,7 @@ class UpdateForm(ctk.CTkFrame):
             self, fg_color="transparent"
         )
         self.button_frame.grid(
-            row=5, column=0, columnspan=2,
+            row=6, column=0, columnspan=2,
             pady=20
         )
 
@@ -358,9 +416,66 @@ class UpdateForm(ctk.CTkFrame):
 
         self.status = ctk.CTkLabel(self, text="")
         self.status.grid(
-            row=6, column=0, columnspan=2,
+            row=7, column=0, columnspan=2,
             pady=10
         )
+
+    def load_product(self, event=None):
+        self.price_entry.delete(0, "end")
+        self.quantity_entry.delete(0, "end")
+        self.product_details.configure(text="")
+
+        code = self.product_id.get().strip()
+
+        if not code.isdecimal():
+            return
+
+        if self.db is None or not self.db.is_connected():
+            return
+
+        cursor = None
+
+        try:
+            cursor = self.db.cursor()
+
+            cursor.execute("""
+                SELECT product_name, product_category,
+                       product_price, quantity_in_stock
+                FROM drugs_record
+                WHERE product_code = %s
+                AND product_category = 'legal'
+                AND LOWER(TRIM(product_name)) IN (
+                    SELECT LOWER(TRIM(product_name))
+                    FROM approved_products
+                    WHERE is_active = TRUE
+            )
+            """, (int(code),))
+
+            record = cursor.fetchone()
+
+            if record is None:
+                self.product_details.configure(
+                    text="No eligible product found."
+                )
+                return
+
+            name, category, price, quantity = record
+
+            self.product_details.configure(
+                text=name.title()
+            )
+
+            self.price_entry.insert(0, str(price))
+            self.quantity_entry.insert(0, str(quantity))
+
+        except mysql.connector.Error as error:
+            messagebox.showerror(
+                "Database Error", str(error)
+            )
+
+        finally:
+            if cursor is not None:
+                cursor.close()
 
     #NOTE: add sql functions to add records here
     def update_record(self):

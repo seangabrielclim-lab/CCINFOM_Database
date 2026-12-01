@@ -1,44 +1,86 @@
 from backend.query_status import STATUS_ERROR, STATUS_EMPTY, STATUS_NOT_EMPTY
 import mysql.connector
+#Removes duplicated SQL update blocks.
+#Preserves database referential integrity.
+#Retains automatic availability calculation
+#Implements lawful product deletion in the backend.
 
-def add_drug(db, product_name, product_category, product_price, quantity_in_stock, minimum_stock_level):
-    approved_products = {
-        "paracetamol",
-        "warfarin",
-        "fexofenadine",
-        "etoricoxib",
-        "epinephrine",
-        "2,4-dichlorobenzyl alcohol",
-        "ibuprofen",
-        "hyoscine n butyl bromide",
-        "lactase",
-        "amlodipine"
-    }
+def is_approved_product(db, product_name):
+    cursor = None
+
+    try:
+        cursor = db.cursor()
+
+        cursor.execute("""
+            SELECT approval_id
+            FROM approved_products
+            WHERE LOWER(TRIM(product_name)) = %s
+            AND is_active = TRUE
+            LIMIT 1
+        """, (product_name.strip().lower(),))
+
+        return cursor.fetchone() is not None
+
+    except mysql.connector.Error as e:
+        print(f"Product validation error: {e}")
+        return False
+
+    finally:
+        if cursor is not None:
+            cursor.close()
+
+
+def add_drug(db, product_name, product_category,
+             product_price, quantity_in_stock,
+             minimum_stock_level):
 
     if product_category != "legal":
         return False
 
-    if product_name.strip().lower() not in approved_products:
+    if not is_approved_product(db, product_name):
         return False
+
     cursor = db.cursor()
 
     query = """
-        INSERT INTO drugs_record(product_name, product_category, product_price, quantity_in_stock, minimum_stock_level)
-        VALUES(%s,%s,%s,%s,%s)
+        INSERT INTO drugs_record (
+            product_name,
+            product_category,
+            therapeutic_category,
+            product_price,
+            quantity_in_stock,
+            minimum_stock_level
+        )
+        SELECT
+            product_name,
+            'legal',
+            therapeutic_category,
+            %s, %s, %s
+        FROM approved_products
+        WHERE LOWER(TRIM(product_name)) = %s
+        AND is_active = TRUE
     """
-    values = [product_name, product_category, product_price, quantity_in_stock, minimum_stock_level]
+
+    values = (
+        product_price,
+        quantity_in_stock,
+        minimum_stock_level,
+        product_name.strip().lower()
+    )
 
     try:
         cursor.execute(query, values)
+        added = cursor.rowcount > 0
         db.commit()
-        return True
+        return added
+
     except mysql.connector.Error as e:
         db.rollback()
-        print(e)
+        print(f"Add error: {e}")
         return False
+
     finally:
         cursor.close()
-
 
 def del_drug(db, product_code):
     cursor = db.cursor()
@@ -47,13 +89,11 @@ def del_drug(db, product_code):
         DELETE FROM drugs_record
         WHERE product_code = %s
         AND product_category = 'legal'
-        AND LOWER(product_name) IN (
-            'paracetamol', 'warfarin', 'fexofenadine',
-            'etoricoxib', 'epinephrine',
-            '2,4-dichlorobenzyl alcohol', 'ibuprofen',
-            'hyoscine n butyl bromide', 'lactase',
-            'amlodipine'
-        )
+        AND LOWER(TRIM(product_name)) IN (
+        SELECT LOWER(TRIM(product_name))
+        FROM approved_products
+        WHERE is_active = TRUE
+    )
     """
 
     try:
@@ -81,12 +121,10 @@ def update_drug(db, product_code, availability_status,
             quantity_in_stock = %s
         WHERE product_code = %s
         AND product_category = 'legal'
-        AND LOWER(product_name) IN (
-            'paracetamol', 'warfarin', 'fexofenadine',
-            'etoricoxib', 'epinephrine',
-            '2,4-dichlorobenzyl alcohol', 'ibuprofen',
-            'hyoscine n butyl bromide', 'lactase',
-            'amlodipine'
+        AND LOWER(TRIM(product_name)) IN (
+            SELECT LOWER(TRIM(product_name))
+            FROM approved_products
+            WHERE is_active = TRUE
         )
     """
 
@@ -96,13 +134,14 @@ def update_drug(db, product_code, availability_status,
             quantity_in_stock,
             product_code
         ))
+
         updated = cursor.rowcount > 0
         db.commit()
         return updated
 
     except mysql.connector.Error as e:
         db.rollback()
-        print(e)
+        print(f"Update error: {e}")
         return False
 
     finally:
